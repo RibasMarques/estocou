@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5b2a4e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Estocou</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <button class="icon-btn" id="backBtn" aria-label="Voltar" hidden>‹</button>
+    <div class="topbar-title">
+      <span id="pageTitle">Estocou</span>
+      <small id="brandName"></small>
+    </div>
+    <span class="sync-dot" id="syncDot" hidden></span>
+    <a class="icon-btn" id="moreBtn" href="#/mais" aria-label="Mais opções e configurações">⚙</a>
+    <button class="icon-btn" id="switchBrandBtn" aria-label="Trocar marca" hidden>⇄</button>
+  </header>
+
+  <main id="app"></main>
+  <button class="cart-bar" id="cartBar" hidden></button>
+
+  <nav class="bottom-nav" id="bottomNav" hidden>
+    <a href="#/inicio" data-nav="inicio"><span>⌂</span>Início</a>
+    <a href="#/produtos" data-nav="produtos"><span>▤</span>Produtos</a>
+    <button class="scan-fab" id="scanFab" aria-label="Escanear código de barras">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M2 4h2v16H2zM5 4h1v16H5zM8 4h2v16H8zM11 4h1v16h-1zM14 4h1v16h-1zM16 4h2v16h-2zM19 4h1v16h-1zM21 4h1v16h-1z"/></svg>
+    </button>
+    <a href="#/clientes" data-nav="clientes"><span>👥</span>Clientes</a>
+    <a href="#/vendas" data-nav="vendas"><span>$</span>Vendas</a>
+  </nav>
+
+  <!-- Scanner -->
+  <div class="overlay" id="scanOverlay" hidden>
+    <div class="scan-box">
+      <div class="scan-head">
+        <strong id="scanTitle">Escanear código de barras</strong>
+        <button class="icon-btn light" id="scanClose" aria-label="Fechar">✕</button>
+      </div>
+      <div class="mode-toggle" id="modeToggle" role="tablist" aria-label="O que fazer ao bipar">
+        <button type="button" data-mode="sell" role="tab">Venda <small>tira do estoque</small></button>
+        <button type="button" data-mode="in" role="tab">Entrada <small>soma no estoque</small></button>
+      </div>
+      <div id="reader"></div>
+      <div class="scan-flash" id="scanFlash" hidden></div>
+      <p class="scan-hint" id="scanHint">Aponte a câmera para o código de barras da etiqueta.</p>
+      <form class="manual-code" id="manualForm">
+        <input id="manualCode" inputmode="numeric" autocomplete="off" placeholder="Ou digite o código">
+        <button class="btn">OK</button>
+      </form>
+      <button type="button" class="btn sell block" id="scanQuick" style="margin-top:8px">⚡ Sem etiqueta? Venda rápida</button>
+      <button type="button" class="btn ok block" id="scanPick" style="margin-top:8px" hidden>📋 Sem etiqueta? Escolher a peça e a quantidade</button>
+      <div class="scan-log" id="scanLog" hidden>
+        <div class="row between"><b>Nesta entrada</b><span><b id="logTotal">0</b> peças</span></div>
+        <div id="logList"></div>
+        <button type="button" class="btn ok block" id="finishIn">Concluir entrada</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom sheet genérico -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  <section class="sheet" id="sheet" hidden></section>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="nuvem.js"></script>
+  <script src="plano.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

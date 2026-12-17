@@ -1,0 +1,12 @@
+{
+  "name": "Estocou — Inventário de Roupas",
+  "short_name": "Estocou",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf7f5",
+  "theme_color": "#5b2a4e",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
