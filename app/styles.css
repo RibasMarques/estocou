@@ -747,3 +747,7 @@ body.scan-top #scanOverlay { z-index: 70; }
 /* Celular: em telas com "voltar", esconde o nome da loja no topo para o título caber */
 @media (max-width: 480px) { .topbar-in:has(#backBtn:not([hidden])) .tb-pill { display:none; } }
 @media (max-width: 560px) { .pl-an-opt { min-width:0; padding:10px 4px; } .pl-an-opt b { font-size:18px; } .pl-an-opt small { font-size:13.5px; } .pl-an-opt span { font-size:12.5px; padding:3px 10px; } }
+
+/* Plano escolhido antes de criar a loja */
+.pl-semloja { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--primary-soft); border: 1px solid #e3d2de; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; }
+.pl-semloja b { display: block; color: var(--primary); } .pl-semloja span { font-size: 14px; color: var(--muted); }

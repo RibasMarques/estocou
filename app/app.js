@@ -326,7 +326,7 @@ function render() {
   if (typeof abrirPlanoQuerido === 'function' && abrirPlanoQuerido()) return;
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
   let r = name || 'inicio';
-  if (r !== 'marcas' && !brand()) r = 'marcas';
+  if (r !== 'marcas' && r !== 'plano' && !brand()) r = 'marcas';
   if (r !== 'form') resumeScanAfterForm = null;
   if (r !== 'form' && formSujo) { formSujo = false; setTimeout(offerDraft, 350); }
   $$('.bottom-nav a, .sb-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === r || (r === 'produto' && a.dataset.nav === 'produtos') || (r === 'cliente' && a.dataset.nav === 'clientes')));

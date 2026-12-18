@@ -54,10 +54,10 @@ const PLANO_QUER = 'estocou.planoQuer';
 function planoQuerido() {
   try { const g = JSON.parse(localStorage.getItem(PLANO_QUER) || 'null'); return g && PLANOS[g.plano] ? g : null; } catch (_) { return null; }
 }
-// Chamado pelo roteador: com conta e loja prontas, abre "Meu plano" uma vez com o plano já marcado
+// Chamado pelo roteador: com a conta pronta (a loja é criada depois do pagamento), abre "Meu plano" uma vez com o plano já marcado
 function abrirPlanoQuerido() {
   const g = planoQuerido();
-  if (!g || !NUVEM.logado || !brand()) return false;
+  if (!g || !NUVEM.logado) return false;
   try { localStorage.removeItem(PLANO_QUER); } catch (_) {}
   planoEscolha = g; planoAbrirPagamento = true;
   if (location.hash === '#/plano') return false;
@@ -91,6 +91,9 @@ async function viewPlano() {
     const d = diasRestantes(p.teste_ate);
     st = { cls: '', ic: 'gift', t: 'Teste grátis ativo', s: 'Aproveite todos os recursos do plano Completo.',
       ic2: 'calendar', t2: d === 1 ? 'Último dia' : `${d} dias restantes`, s2: `Válido até ${fmtD(p.teste_ate)}.` };
+  } else if (!p.teste_ate && !pend) {
+    st = { cls: '', ic: 'crown', t: 'Escolha o seu plano', s: 'Depois do pagamento, o plano fica ativo sozinho.',
+      ic2: 'calendar', t2: 'Sem fidelidade', s2: 'Cancele quando quiser.' };
   } else {
     st = { cls: 'bad', ic: 'alert', t: pend ? 'Aguardando o pagamento' : 'Seu teste grátis acabou', s: pend ? 'Assim que for confirmado, o plano fica ativo sozinho.' : 'Seus dados continuam guardados. Escolha um plano para voltar a vender.',
       ic2: 'calendar', t2: p.teste_ate ? `Terminou em ${fmtD(p.teste_ate)}` : 'Sem plano ativo', s2: 'Escolha um plano abaixo.' };
@@ -109,7 +112,8 @@ async function viewPlano() {
     </div>`;
   };
   const esgot = vagas === 0;
-  app.innerHTML = `
+  const semLoja = !brand();
+  app.innerHTML = `${semLoja ? `<div class="pl-semloja"><div><b>Falta só o pagamento 💛</b><span>Depois de pagar, volte aqui para criar a sua loja e começar a usar.</span></div><a class="btn ghost" href="#/marcas">Criar minha loja e pagar depois</a></div>` : ''}
     <div class="pl-status ${st.cls}">
       <div class="pl-st"><span class="pl-st-ic">${ic(st.ic)}</span><div><b>${st.t}</b><span>${st.s}</span></div></div>
       <div class="pl-st pl-st2"><span class="pl-st-ic2">${ic(st.ic2)}</span><div><b>${st.t2}</b><span>${st.s2}</span></div></div>

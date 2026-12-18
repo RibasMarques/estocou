@@ -246,11 +246,11 @@ async function nuvemSair() {
 }
 
 // ---------- Tela: entrar / criar conta ----------
-let loginModo = 'entrar';
+let loginModo = /[?&](cadastro|plano)=/.test(location.search) || (() => { try { return !!localStorage.getItem('estocou.planoQuer'); } catch (_) { return false; } })() ? 'criar' : 'entrar';
 function viewLogin() {
   $('#pageTitle').textContent = 'Estocou';
   $('#brandName').textContent = '';
-  ['#backBtn', '#switchBrandBtn', '#moreBtn', '#bottomNav'].forEach((s) => { const el = $(s); if (el) el.hidden = true; });
+  ['#backBtn', '#switchBrandBtn', '#moreBtn', '#bottomNav', '#tbNav'].forEach((s) => { const el = $(s); if (el) el.hidden = true; });
   const temLocal = (S.products || []).length || (S.brands || []).length;
   const criar = loginModo === 'criar';
   app.innerHTML = `
