@@ -238,6 +238,8 @@ function offerDraft() {
 
 // ---------- Ícones de traço fino (Lucide, licença ISC) ----------
 const ICONS = {
+  report: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   grid: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
   package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>',
   packagePlus: '<path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/>',
@@ -285,6 +287,7 @@ function setHeader(title, { back = false, sub = '' } = {}) {
   $('#backBtn').hidden = !back;
   $('#switchBrandBtn').hidden = !b;
   $('#moreBtn').hidden = !b;
+  const rb = $('#repBtn'); if (rb) rb.hidden = !b;
   $('#bottomNav').hidden = !b;
   $('#tbNav').hidden = true;
   $('#sideNav').hidden = !b;
@@ -303,6 +306,7 @@ const routes = {
   vendas: viewSales,
   mais: viewMore,
   clientes: viewCustomers,
+  relatorios: viewReports,
   plano: () => viewPlano(),
   cliente: viewCustomer,
 };
@@ -1002,11 +1006,7 @@ function viewMore() {
     </form>
 
     <div class="section-title">Relatórios</div>
-    <div class="card stack">
-      <button class="btn secondary block" id="csvStock">Baixar planilha de estoque (CSV)</button>
-      <button class="btn secondary block" id="csvMoves">Baixar planilha de vendas e movimentações (CSV)</button>
-      <button class="btn secondary block" id="csvCust">Baixar planilha de clientes (CSV)</button>
-    </div>
+    <a class="btn secondary block" href="#/relatorios">Abrir relatórios e planilhas</a>
 
     <div class="section-title">Conta</div>
     <div class="card stack">
@@ -1037,22 +1037,6 @@ function viewMore() {
     save(); toast('Mensagens salvas');
   };
   $('#msgReset').onclick = () => { const f = $('#msgF'); f.msgThanks.value = DEFAULT_THANKS; f.msgDebt.value = DEFAULT_DEBT; };
-  $('#csvCust').onclick = () => {
-    const rows = [['Nome', 'WhatsApp', 'E-mail', 'Instagram', 'Tamanho', 'Aniversário', 'Peças compradas', 'Total comprado', 'Em aberto (fiado)', 'Última compra', 'Observações']];
-    customersOf().forEach((c) => { const ms = customerMoves(c.id); const last = ms.map((m) => m.date).sort().pop();
-      rows.push([c.name, c.phone, c.email, c.instagram, c.size, c.birthday, ms.reduce((a, m) => a + m.qty, 0), ms.reduce((a, m) => a + m.qty * m.unitPrice, 0).toFixed(2), debtOf(c.id).toFixed(2), last ? fmtDay(last) : '', c.notes]); });
-    download(`clientes-${slug(b.name)}-${today()}.csv`, toCSV(rows), 'text/csv');
-  };
-  $('#csvStock').onclick = () => {
-    const rows = [['Produto', 'Referência', 'Categoria', 'Marca', 'Fornecedor', 'Coleção', 'Tecido', 'Cor', 'Tamanho', 'Código de barras', 'Quantidade', 'Alerta mínimo', 'Custo', 'Preço venda']];
-    productsOf().forEach((p) => variantsOf(p.id).forEach((v) => rows.push([p.name, p.ref, p.category, p.maker, p.supplier, p.collection, p.fabric, v.color, v.size, v.barcode, v.qty, v.min, p.cost, p.price])));
-    download(`estoque-${slug(b.name)}-${today()}.csv`, toCSV(rows), 'text/csv');
-  };
-  $('#csvMoves').onclick = () => {
-    const rows = [['Data', 'Tipo', 'Produto', 'Referência', 'Cor', 'Tamanho', 'Código de barras', 'Quantidade', 'Preço unitário', 'Total', 'Desfeita', 'Observação']];
-    S.moves.filter((m) => m.brandId === b.id).forEach((m) => rows.push([fmtDate(m.date), m.type, m.snap.name, m.snap.ref, m.snap.color, m.snap.size, m.snap.barcode, m.qty, m.unitPrice, m.qty * m.unitPrice, m.reversed ? 'sim' : '', m.note]));
-    download(`movimentacoes-${slug(b.name)}-${today()}.csv`, toCSV(rows), 'text/csv');
-  };
   $('#exp').onclick = () => download(`backup-estoque-${today()}.json`, JSON.stringify(S), 'application/json');
   $('#imp').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -1083,6 +1067,83 @@ function download(name, content, type) {
   a.href = URL.createObjectURL(new Blob([content], { type }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ---------- Tela: Relatórios ----------
+const REP_PER = [['mes', 'Este mês'], ['7d', 'Últimos 7 dias'], ['mespassado', 'Mês passado'], ['ano', 'Este ano'], ['tudo', 'Tudo']];
+let repPer = 'mes';
+function repRange(k) {
+  const n = new Date(), y = n.getFullYear(), mo = n.getMonth();
+  if (k === '7d') { const a = new Date(n); a.setHours(0, 0, 0, 0); a.setDate(a.getDate() - 6); return [a, null]; }
+  if (k === 'mes') return [new Date(y, mo, 1), null];
+  if (k === 'mespassado') return [new Date(y, mo - 1, 1), new Date(y, mo, 1)];
+  if (k === 'ano') return [new Date(y, 0, 1), null];
+  return [null, null];
+}
+const inRange = (iso, [a, z]) => { const d = new Date(iso); return (!a || d >= a) && (!z || d < z); };
+const REPORTS = [
+  { id: 'vendas', ic: 'cart', title: 'Vendas', desc: 'Cada peça vendida: data, cliente, cor, tamanho, valor e forma de pagamento.', period: true,
+    build(b, r) {
+      const ms = S.moves.filter((m) => m.brandId === b.id && m.type === 'venda' && !m.reversed && inRange(m.date, r));
+      const rows = [['Data', 'Cliente', 'Produto', 'Referência', 'Cor', 'Tamanho', 'Quantidade', 'Preço unitário', 'Total', 'Pagamento', 'Parcelas']];
+      ms.forEach((m) => { const c = m.customerId ? getCustomer(m.customerId) : null; const sl = m.saleId ? S.sales.find((x) => x.id === m.saleId) : null;
+        rows.push([fmtDate(m.date), c ? c.name : '', m.snap.name, m.snap.ref, m.snap.color, m.snap.size, m.qty, m.unitPrice, round2(m.qty * m.unitPrice), PAY[m.payment] || '', sl && sl.installments > 1 ? sl.installments : '']); });
+      return { rows, info: `${ms.reduce((a, m) => a + m.qty, 0)} peças · ${money(ms.reduce((a, m) => a + m.qty * m.unitPrice, 0))}` };
+    } },
+  { id: 'estoque', ic: 'package', title: 'Estoque atual', desc: 'Todos os produtos com cor, tamanho, código, quantidade, custo e preço.',
+    build(b) {
+      const rows = [['Produto', 'Referência', 'Categoria', 'Marca', 'Fornecedor', 'Coleção', 'Tecido', 'Cor', 'Tamanho', 'Código de barras', 'Quantidade', 'Alerta mínimo', 'Custo', 'Preço venda']];
+      let pcs = 0; productsOf().forEach((p) => variantsOf(p.id).forEach((v) => { pcs += v.qty; rows.push([p.name, p.ref, p.category, p.maker, p.supplier, p.collection, p.fabric, v.color, v.size, v.barcode, v.qty, v.min, p.cost, p.price]); }));
+      return { rows, info: `${productsOf().length} produtos · ${pcs} peças` };
+    } },
+  { id: 'repor', ic: 'packageX', title: 'Peças para repor', desc: 'O que acabou ou está abaixo do alerta mínimo. Bom para levar ao fornecedor.',
+    build() {
+      const rows = [['Produto', 'Referência', 'Fornecedor', 'Cor', 'Tamanho', 'Quantidade', 'Alerta mínimo', 'Custo']];
+      productsOf().forEach((p) => variantsOf(p.id).filter((v) => v.qty <= 0 || (v.min > 0 && v.qty <= v.min)).forEach((v) => rows.push([p.name, p.ref, p.supplier, v.color, v.size, v.qty, v.min, p.cost])));
+      return { rows, info: `${rows.length - 1} ${rows.length === 2 ? 'item' : 'itens'}` };
+    } },
+  { id: 'clientes', ic: 'users', title: 'Clientes', desc: 'Contatos, tamanho, aniversário, quanto já compraram e o que devem.',
+    build() {
+      const rows = [['Nome', 'WhatsApp', 'E-mail', 'Instagram', 'Tamanho', 'Aniversário', 'Peças compradas', 'Total comprado', 'Em aberto (fiado)', 'Última compra', 'Observações']];
+      customersOf().forEach((c) => { const ms = customerMoves(c.id); const last = ms.map((m) => m.date).sort().pop();
+        rows.push([c.name, c.phone, c.email, c.instagram, c.size, c.birthday, ms.reduce((a, m) => a + m.qty, 0), ms.reduce((a, m) => a + m.qty * m.unitPrice, 0).toFixed(2), debtOf(c.id).toFixed(2), last ? fmtDay(last) : '', c.notes]); });
+      return { rows, info: `${customersOf().length} clientes` };
+    } },
+  { id: 'fiado', ic: 'clock', title: 'Fiado a receber', desc: 'Quem está devendo, quanto falta e quando vence.',
+    build(b) {
+      const open = S.sales.filter((x) => x.brandId === b.id && balanceOf(x) > 0).sort((a, z) => (a.dueDate || '9').localeCompare(z.dueDate || '9'));
+      const rows = [['Cliente', 'WhatsApp', 'Data da compra', 'Total', 'Já pagou', 'Falta pagar', 'Vencimento', 'Situação']];
+      open.forEach((x) => { const c = getCustomer(x.customerId); rows.push([c ? c.name : '', c ? c.phone : '', fmtDay(x.date), x.total, round2(paidOf(x)), balanceOf(x), x.dueDate ? fmtDay(x.dueDate + 'T12:00:00') : '', isOverdue(x) ? 'Vencido' : 'Em dia']); });
+      return { rows, info: `${open.length} ${open.length === 1 ? 'compra' : 'compras'} · ${money(open.reduce((a, x) => a + balanceOf(x), 0))}` };
+    } },
+  { id: 'movs', ic: 'swap', title: 'Todas as movimentações', desc: 'Vendas, entradas, ajustes e trocas, com data e observação.', period: true,
+    build(b, r) {
+      const ms = S.moves.filter((m) => m.brandId === b.id && inRange(m.date, r));
+      const rows = [['Data', 'Tipo', 'Produto', 'Referência', 'Cor', 'Tamanho', 'Código de barras', 'Quantidade', 'Preço unitário', 'Total', 'Desfeita', 'Observação']];
+      ms.forEach((m) => rows.push([fmtDate(m.date), m.type, m.snap.name, m.snap.ref, m.snap.color, m.snap.size, m.snap.barcode, m.qty, m.unitPrice, m.qty * m.unitPrice, m.reversed ? 'sim' : '', m.note]));
+      return { rows, info: `${ms.length} ${ms.length === 1 ? 'registro' : 'registros'}` };
+    } },
+];
+function viewReports() {
+  setHeader('Relatórios', { sub: 'Escolha o relatório e baixe a planilha' });
+  const b = brand(); const r = repRange(repPer);
+  const perName = REP_PER.find((x) => x[0] === repPer)[1];
+  app.innerHTML = `
+    <div class="sfilters rep-per"><span class="small muted">Período:</span>${REP_PER.map(([k, t]) => `<button class="chip ${k === repPer ? 'on' : ''}" data-per="${k}">${t}</button>`).join('')}</div>
+    <div class="rep-grid">${REPORTS.map((x) => { const { info } = x.build(b, r); return `
+      <div class="rep-card">
+        <span class="st-ico">${ic(x.ic)}</span>
+        <div class="grow"><b>${x.title}</b><p>${x.desc}</p><span class="rep-info">${x.period ? `${perName} · ` : ''}${info}</span></div>
+        <button class="btn rep-dl" data-rep="${x.id}">${ic('download')} Baixar</button>
+      </div>`; }).join('')}</div>
+    <p class="small muted" style="text-align:center;margin-top:14px">As planilhas abrem no Excel, Google Planilhas ou Numbers.</p>`;
+  $$('[data-per]').forEach((el) => (el.onclick = () => { repPer = el.dataset.per; viewReports(); }));
+  $$('[data-rep]').forEach((el) => (el.onclick = () => {
+    const x = REPORTS.find((y) => y.id === el.dataset.rep); const { rows } = x.build(b, r);
+    if (rows.length < 2) return toast('Não há nada para esse relatório ainda.');
+    download(`${x.id}-${slug(b.name)}${x.period ? '-' + repPer : ''}-${today()}.csv`, toCSV(rows), 'text/csv');
+    toast('Planilha baixada');
+  }));
 }
 
 // ---------- Clientes, sacola, fiado e WhatsApp ----------

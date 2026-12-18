@@ -674,3 +674,17 @@ body.scan-top #scanOverlay { z-index: 70; }
 .rank { width: 26px; height: 26px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 13px; display: grid; place-items: center; flex: none; }
 .movelist { background: #fff; border-radius: 18px; }
 @media (max-width: 480px) { .pays { grid-template-columns: repeat(3, 1fr); } .vitem { flex-wrap: wrap; } .vitem .grow { flex-basis: calc(100% - 60px); } .vitem .qstep { margin-left: 60px; } .vprice { margin-left: auto; } }
+
+/* ---------- Relatórios ---------- */
+.rep-per { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:8px; } .rep-per .chip { flex:none; }
+.rep-grid { display:grid; grid-template-columns:1fr; gap:12px; margin-top:6px; }
+.rep-card { display:flex; align-items:center; gap:14px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:16px 18px; box-shadow:0 1px 2px rgba(42,31,39,.04); }
+.rep-card .grow { flex:1; min-width:0; }
+.rep-card b { font-size:17px; font-weight:800; display:block; }
+.rep-card p { margin:3px 0 6px; color:var(--muted); font-size:14px; line-height:1.4; }
+.rep-info { display:inline-block; font-size:12.5px; font-weight:700; color:var(--primary); background:var(--primary-soft, #f4ecf2); padding:3px 10px; border-radius:999px; }
+.rep-dl { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; flex:none; }
+.rep-dl .ic { width:18px; height:18px; }
+@media (min-width: 760px) { body.has-side #repBtn { display:none; } }
+@media (min-width: 900px) { .rep-grid { grid-template-columns:1fr 1fr; } }
+@media (max-width: 520px) { .rep-card { flex-wrap:wrap; } .rep-dl { width:100%; justify-content:center; } }
