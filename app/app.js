@@ -326,6 +326,8 @@ function render() {
   if (typeof abrirPlanoQuerido === 'function' && abrirPlanoQuerido()) return;
   const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
   let r = name || 'inicio';
+  // Só uma loja na conta e nenhuma escolhida: abre ela direto
+  if (r !== 'marcas' && !brand() && S.brands.length === 1) S.currentBrandId = S.brands[0].id;
   if (r !== 'marcas' && r !== 'plano' && !brand()) r = 'marcas';
   if (r !== 'form') resumeScanAfterForm = null;
   if (r !== 'form' && formSujo) { formSujo = false; setTimeout(offerDraft, 350); }
@@ -342,6 +344,11 @@ function viewBrands() {
   setHeader('Marcas');
   $('#bottomNav').hidden = true; $('#tbNav').hidden = true; $('#switchBrandBtn').hidden = true; $('#sideNav').hidden = true; document.body.classList.remove('has-side');
   $('#brandName').textContent = 'Escolha ou cadastre uma marca';
+  // Conta recém-conectada neste aparelho: espera baixar as lojas antes de oferecer criar uma nova
+  if (typeof NUVEM !== 'undefined' && NUVEM.logado && !S.brands.length && !(S.sync && S.sync.baixou)) {
+    app.innerHTML = '<div class="empty"><span class="big-emoji">☁️</span>Baixando os dados da sua conta…<br><span class="small muted">Só um instante.</span></div>';
+    return;
+  }
   const items = S.brands.map((b) => {
     const ps = productsOf(b.id);
     const pcs = ps.reduce((a, p) => a + stockOf(p.id), 0);

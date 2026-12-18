@@ -72,7 +72,7 @@ async function entrou(user, nomeLoja) {
   const { data: conta, error } = await sb.rpc('minha_conta', { p_nome: nomeLoja || null });
   if (error) throw error;
   const si = syncInfo();
-  if (si.conta && si.conta !== conta) { si.snap = {}; si.lastPull = null; }
+  if (si.conta && si.conta !== conta) { si.snap = {}; si.lastPull = null; si.baixou = false; }
   si.owner = user.id; si.conta = conta; si.email = user.email;
   NUVEM.user = user; NUVEM.conta = conta; NUVEM.logado = true;
   save();
@@ -187,8 +187,11 @@ async function receber() {
     from += PAGE;
   }
   si.lastPull = maior;
+  const primeiraVez = !si.baixou; si.baixou = true;
+  if (primeiraVez) mudou = true;
   if (mudou) {
     if (S.currentBrandId && !S.brands.some((b) => b.id === S.currentBrandId)) S.currentBrandId = null;
+    if (!S.currentBrandId && S.brands.length === 1) S.currentBrandId = S.brands[0].id;
   }
   save(true);
   return mudou;
