@@ -993,6 +993,8 @@ function viewMore() {
       </div>
       <label class="field"><span>Prazo para troca (dias)</span><input name="trocaDias" type="number" min="0" inputmode="numeric" value="${trocaDias()}"></label>
       <label class="row" style="gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" name="autoWa" ${b.autoWa !== false ? 'checked' : ''} style="width:20px;height:20px"><span>Abrir o WhatsApp com o agradecimento sozinho ao finalizar a venda</span></label>
+      <label class="row" style="gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" name="autoEmail" ${b.autoEmail !== false ? 'checked' : ''} style="width:20px;height:20px"><span>Enviar o agradecimento por e-mail sozinho, quando a cliente tiver e-mail cadastrado</span></label>
+      <label class="field"><span>E-mail para as clientes responderem</span><input name="replyEmail" type="email" value="${esc(b.replyEmail || '')}" placeholder="O e-mail da sua conta" autocapitalize="off"></label>
       <label class="field"><span>Agradecimento pela compra</span><textarea name="msgThanks" rows="16">${esc(b.msgThanks || DEFAULT_THANKS)}</textarea></label>
       <label class="field"><span>Lembrete de pagamento (fiado)</span><textarea name="msgDebt" rows="7">${esc(b.msgDebt || DEFAULT_DEBT)}</textarea></label>
       <p class="small muted" style="margin:0 0 10px">Palavras entre chaves são trocadas sozinhas: <b>{nome}</b> (primeiro nome), <b>{loja}</b>, <b>{pecas}</b> (o que levou hoje), <b>{total}</b>, <b>{pagamento}</b> (forma de pagamento), <b>{troca}</b> (data limite da troca), <b>{instagram}</b>, <b>{valor}</b> (quanto deve), <b>{vencimento}</b>, <b>{pix}</b>.</p>
@@ -1029,7 +1031,7 @@ function viewMore() {
   $('#renameF').onsubmit = (e) => { e.preventDefault(); const n = e.target.name.value.trim(); if (!n) return; b.name = n; save(); toast('Nome atualizado'); setHeader('Mais opções'); };
   $('#msgF').onsubmit = (e) => {
     e.preventDefault(); const f = e.target;
-    b.instagram = f.instagram.value.trim(); b.pix = f.pix.value.trim(); b.trocaDias = Math.max(0, int(f.trocaDias.value)); b.autoWa = f.autoWa.checked;
+    b.instagram = f.instagram.value.trim(); b.pix = f.pix.value.trim(); b.trocaDias = Math.max(0, int(f.trocaDias.value)); b.autoWa = f.autoWa.checked; b.autoEmail = f.autoEmail.checked; b.replyEmail = f.replyEmail.value.trim();
     b.msgThanks = f.msgThanks.value.trim() === DEFAULT_THANKS.trim() ? '' : f.msgThanks.value;
     b.msgDebt = f.msgDebt.value.trim() === DEFAULT_DEBT.trim() ? '' : f.msgDebt.value;
     save(); toast('Mensagens salvas');
@@ -1141,6 +1143,23 @@ function openEmail(email, subject, text) {
   location.href = `mailto:${encodeURIComponent(email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   return true;
 }
+// Envia o agradecimento por e-mail pelo servidor (sem abrir nada no aparelho)
+async function emailAutomatico(c, sale) {
+  const b = brand();
+  if (!c || !validEmail(c.email) || b.autoEmail === false || !NUVEM.logado || !NUVEM.sb) return false;
+  if (!navigator.onLine) { falhou(); return false; }
+  try {
+    const { data, error } = await NUVEM.sb.functions.invoke('enviar-email', { body: {
+      para: c.email.trim(), assunto: `Obrigada pela sua compra na ${b.name}! 💛`, texto: thanksText(c, sale.date, sale),
+      loja: b.name, responderPara: (b.replyEmail || '').trim() || undefined,
+    } });
+    if (error || !data || !data.ok) { falhou(); return false; }
+    sale.emailSent = new Date().toISOString(); c.lastThanks = sale.emailSent; save();
+    const el = document.getElementById('mailAuto'); if (el) el.innerHTML = `✉️ Agradecimento enviado por e-mail para <b>${esc(c.email.trim())}</b>`;
+    return true;
+  } catch (_) { falhou(); return false; }
+}
+function falhou() { const el = document.getElementById('mailAuto'); if (el) el.textContent = 'Não deu para enviar o e-mail sozinho agora. Use o botão de e-mail abaixo.'; }
 // Botões de envio: WhatsApp e/ou e-mail, conforme o que a cliente tem cadastrado
 function sendButtons(c, id, label, big = false) {
   const b = [];
@@ -1376,6 +1395,7 @@ function checkoutSheet(opts = {}) {
         if (openWhatsApp(cust.phone, thanksText(cust, sale.date, sale))) { cust.lastThanks = new Date().toISOString(); save(); }
       }
       saleDoneSheet(sale);
+      if (cust) emailAutomatico(cust, sale);
     };
     drawPay();
   });
@@ -1391,6 +1411,7 @@ function saleDoneSheet(sale) {
     <p class="center muted" style="text-align:center">${pcs} peça${pcs > 1 ? 's' : ''} · <b>${money(sale.total)}</b> · ${PAY[sale.payment]}${sale.discount ? ` · desconto ${money(sale.discount)}` : ''}</p>
     ${trocaDias() ? `<p class="small" style="text-align:center;margin:0 0 10px">🔄 Troca até <b>${fmtDay(new Date(Date.now() + trocaDias() * 864e5).toISOString())}</b></p>` : ''}
     ${bal ? `<div class="alert warn">${esc(c.name)} fica devendo <b>${money(bal)}</b>${sale.dueDate ? ` até ${fmtDay(sale.dueDate + 'T12:00:00')}` : ''}.</div>` : ''}
+    ${c && validEmail(c.email) && brand().autoEmail !== false && NUVEM.logado && NUVEM.sb ? `<p class="small" id="mailAuto" style="text-align:center;margin:0 0 10px">✉️ Enviando o agradecimento por e-mail…</p>` : ''}
     ${c ? (sendButtons(c, 'thanks', 'Mandar agradecimento', true) ? `
       ${sendButtons(c, 'thanks', 'Mandar agradecimento', true)}
       <p class="small muted" style="text-align:center;margin:6px 0 0">Abre com a mensagem pronta para ${esc(firstName(c.name))}: agradecimento, as peças de hoje, convite para postar o look e seguir no Instagram.</p>`
