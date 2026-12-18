@@ -59,65 +59,116 @@ function abrirPlanoQuerido() {
   const g = planoQuerido();
   if (!g || !NUVEM.logado || !brand()) return false;
   try { localStorage.removeItem(PLANO_QUER); } catch (_) {}
-  planoEscolha = g;
+  planoEscolha = g; planoAbrirPagamento = true;
   if (location.hash === '#/plano') return false;
   location.hash = '#/plano';
   return true;
 }
+let planoAbrirPagamento = false;
+const PLANO_ITENS = {
+  essencial: [['', 'Controle de estoque'], ['', 'Cadastro de produtos (bipagem)'], ['', 'Registro de vendas'], ['', 'Relatórios de vendas e estoque'], ['', 'Gestão de <b>1 loja</b>']],
+  completo: [['', '<b>Tudo do Essencial</b>'], ['', 'Cadastro e gestão de clientes'], ['', 'Controle de fiado (crediário)'], ['chat', 'Envio de mensagens por <b>WhatsApp</b>'], ['mail', 'Envio de mensagens por <b>e-mail</b>'], ['chart', 'Relatórios gerenciais completos'], ['store', 'Gestão de até <b>3 lojas</b>']],
+};
+const fmtD = (iso) => new Date(iso).toLocaleDateString('pt-BR');
 async function viewPlano() {
-  setHeader('Meu plano', { back: true });
+  setHeader('Meu plano', { back: true, sub: 'Escolha o plano ideal para a sua loja.' });
   app.innerHTML = '<p class="muted" style="text-align:center;margin-top:30px">Carregando…</p>';
   await carregarPlano();
   const p = planoAtual() || {};
   let vagas = null;
   try { vagas = (await NUVEM.sb.rpc('vagas_fundador')).data; } catch (_) {}
   const ativo = planoAtivo(p);
-  const situacao = ativo
-    ? `<div class="alert ok">✔ Plano <b>${esc((PLANOS[p.plano] || {}).nome || p.plano)}</b> ativo${p.pago_ate ? ` até ${new Date(p.pago_ate).toLocaleDateString('pt-BR')} (renova sozinho)` : ' para sempre'}.</div>`
-    : p.teste_ate && new Date(p.teste_ate) > new Date()
-      ? `<div class="alert ok">🎁 Teste grátis até <b>${new Date(p.teste_ate).toLocaleDateString('pt-BR')}</b> (${diasRestantes(p.teste_ate)} dia${diasRestantes(p.teste_ate) === 1 ? '' : 's'}).</div>`
-      : `<div class="alert bad">🔒 O teste grátis acabou. Assine para voltar a vender.</div>`;
+  const emTeste = !ativo && p.teste_ate && new Date(p.teste_ate) > new Date();
   const pend = p.status === 'pendente' && p.link_pagamento && !ativo;
-  const card = (k, per) => {
-    const pl = PLANOS[k]; const v = pl[per];
-    const on = planoEscolha.plano === k && planoEscolha.periodo === per;
-    const esgot = k === 'fundador' && vagas === 0;
-    return `<button type="button" class="plan-opt ${on ? 'on' : ''}" data-pk="${k}" data-pp="${per}" ${esgot ? 'disabled' : ''}>
-      <b>${pl.nome}${per === 'anual' ? ' · anual' : per === 'mensal' ? ' · mensal' : ''}</b>
-      <span class="plan-price">${money(v)}<small>${per === 'mensal' ? '/mês' : per === 'anual' ? '/ano' : ' único'}</small></span>
-      <span class="small muted">${pl.desc}${per === 'anual' ? ' 2 meses grátis.' : ''}${k === 'fundador' && vagas !== null ? ` <b>${esgot ? 'Esgotado' : `Restam ${vagas} vaga${vagas === 1 ? '' : 's'}`}</b>` : ''}</span></button>`;
+  const atual = ativo ? p.plano : null;
+
+  // Faixa de situação
+  let st;
+  if (ativo) {
+    st = { cls: 'ok', ic: 'tick', t: `Plano ${esc((PLANOS[p.plano] || {}).nome || p.plano)} ativo`, s: p.pago_ate ? 'A assinatura renova sozinha.' : 'Seu plano vale para sempre. 💛',
+      ic2: 'calendar', t2: p.pago_ate ? `Válido até ${fmtD(p.pago_ate)}` : 'Vitalício', s2: p.pago_ate ? `${Math.max(0, diasRestantes(p.pago_ate))} dias restantes` : 'Sem mensalidade' };
+  } else if (emTeste) {
+    const d = diasRestantes(p.teste_ate);
+    st = { cls: '', ic: 'gift', t: 'Teste grátis ativo', s: 'Aproveite todos os recursos do plano Completo.',
+      ic2: 'calendar', t2: d === 1 ? 'Último dia' : `${d} dias restantes`, s2: `Válido até ${fmtD(p.teste_ate)}.` };
+  } else {
+    st = { cls: 'bad', ic: 'alert', t: pend ? 'Aguardando o pagamento' : 'Seu teste grátis acabou', s: pend ? 'Assim que for confirmado, o plano fica ativo sozinho.' : 'Seus dados continuam guardados. Escolha um plano para voltar a vender.',
+      ic2: 'calendar', t2: p.teste_ate ? `Terminou em ${fmtD(p.teste_ate)}` : 'Sem plano ativo', s2: 'Escolha um plano abaixo.' };
+  }
+
+  const cardPlano = (k) => {
+    const pl = PLANOS[k]; const top = k === 'completo';
+    const eh = atual === k;
+    return `<div class="pl-card ${top ? 'top' : ''}">
+      ${top ? `<span class="pl-badge">${ic('star')} Mais escolhido</span>` : ''}
+      <div class="pl-head"><span class="pl-ico">${ic(top ? 'crown' : 'layers')}</span>
+        <div><h3>${pl.nome}</h3><p>${top ? 'Gestão completa, comunicação e relatórios.' : 'Estoque, vendas e controle da sua loja.'}</p></div></div>
+      <div class="pl-price">${money(pl.mensal)}<small>/mês</small></div>
+      <ul class="pl-list">${PLANO_ITENS[k].map(([icn, t]) => `<li>${ic('tick')}${icn ? `<span class="pl-li-ic">${ic(icn)}</span>` : ''}<span>${t}</span></li>`).join('')}</ul>
+      <button class="btn ${top ? '' : 'outline'} block pl-go" data-pk="${k}" data-pp="mensal" ${eh ? 'disabled' : ''}>${eh ? 'Seu plano atual' : `${top ? ic('tick') : ''} Escolher plano`}</button>
+    </div>`;
   };
-  const si = S.sync || {};
+  const esgot = vagas === 0;
   app.innerHTML = `
-    ${situacao}
-    ${pend ? `<div class="card"><p style="margin:0 0 10px">Você já gerou um pagamento. Assim que ele for confirmado, o plano fica ativo sozinho.</p><a class="btn ok block" href="${esc(p.link_pagamento)}" target="_blank" rel="noopener">Abrir pagamento</a></div>` : ''}
-    <div class="section-title">${ativo ? 'Trocar de plano' : 'Escolha o plano'}</div>
-    <div class="plan-list">${card('essencial', 'mensal')}${card('completo', 'mensal')}${card('essencial', 'anual')}${card('completo', 'anual')}${card('fundador', 'unico')}</div>
-    <form class="card" id="payF">
+    <div class="pl-status ${st.cls}">
+      <div class="pl-st"><span class="pl-st-ic">${ic(st.ic)}</span><div><b>${st.t}</b><span>${st.s}</span></div></div>
+      <div class="pl-st pl-st2"><span class="pl-st-ic2">${ic(st.ic2)}</span><div><b>${st.t2}</b><span>${st.s2}</span></div></div>
+    </div>
+    ${pend ? `<div class="pl-pend"><span>Você já gerou um pagamento. Assim que ele for confirmado, o plano fica ativo sozinho.</span><a class="btn ok" href="${esc(p.link_pagamento)}" target="_blank" rel="noopener">Abrir pagamento</a></div>` : ''}
+    <div class="pl-cards">${cardPlano('essencial')}${cardPlano('completo')}</div>
+    <div class="pl-anual">
+      <span class="pl-an-ic">${ic('calendar')}</span>
+      <div class="pl-an-txt"><b>Planos anuais com 2 meses grátis</b><span>Pague o equivalente a 10 meses e use por 12 meses.</span></div>
+      <button class="pl-an-opt pl-go" data-pk="essencial" data-pp="anual"><small>Essencial anual</small><b>${money(PLANOS.essencial.anual)}<i>/ano</i></b><span>2 meses grátis</span></button>
+      <button class="pl-an-opt pl-go" data-pk="completo" data-pp="anual"><small>Completo anual</small><b>${money(PLANOS.completo.anual)}<i>/ano</i></b><span>2 meses grátis</span></button>
+    </div>
+    ${vagas !== null && atual !== 'fundador' ? `<div class="pl-fund">
+      <div><b>Vitalício · lote fundador</b><span>Plano Completo para sempre, pagando uma vez só: <b>${money(PLANOS.fundador.unico)}</b>. ${esgot ? 'Vagas esgotadas.' : `Restam ${vagas} vaga${vagas === 1 ? '' : 's'}.`}</span></div>
+      <button class="btn outline pl-go" data-pk="fundador" data-pp="unico" ${esgot ? 'disabled' : ''}>Quero ser fundadora</button>
+    </div>` : ''}
+    <p class="small muted" style="text-align:center;margin:16px 0 0">Pagamento seguro pelo Asaas: Pix, boleto ou cartão. Dá para cancelar quando quiser.</p>`;
+  $$('.pl-go').forEach((b) => (b.onclick = () => { planoEscolha = { plano: b.dataset.pk, periodo: b.dataset.pp }; pagamentoSheet(); }));
+  if (planoAbrirPagamento) { planoAbrirPagamento = false; pagamentoSheet(); }
+}
+
+// Janela de pagamento: escolhe mensal/anual, preenche os dados e vai para o Asaas
+function pagamentoSheet() {
+  const si = S.sync || {};
+  const k = planoEscolha.plano; const pl = PLANOS[k];
+  const preco = () => (k === 'fundador' ? `${money(pl.unico)} <small>pagamento único</small>` : planoEscolha.periodo === 'anual' ? `${money(pl.anual)} <small>/ano · 2 meses grátis</small>` : `${money(pl.mensal)} <small>/mês</small>`);
+  openSheet(`
+    <h3>Assinar o plano ${esc(pl.nome)}</h3>
+    ${k === 'fundador' ? '' : `<div class="pl-per">
+      <button type="button" data-per="mensal" class="${planoEscolha.periodo === 'mensal' ? 'on' : ''}">Mensal</button>
+      <button type="button" data-per="anual" class="${planoEscolha.periodo === 'anual' ? 'on' : ''}">Anual <span>2 meses grátis</span></button></div>`}
+    <div class="pl-total" id="plTot">${preco()}</div>
+    <form id="payF">
       <label class="field"><span>Nome ou razão social (para a cobrança)</span><input name="nome" required value="${esc(si.cobNome || (brand() ? brand().name : ''))}"></label>
       <label class="field"><span>CPF ou CNPJ</span><input name="doc" required inputmode="numeric" value="${esc(si.cobDoc || '')}" placeholder="Somente números"></label>
       <label class="field"><span>Celular (opcional)</span><input name="tel" type="tel" inputmode="tel" value="${esc(si.cobTel || '')}"></label>
       <p class="small" id="payMsg" style="color:var(--bad);margin:0 0 8px" hidden></p>
-      <button class="btn big block" id="payBtn">Ir para o pagamento</button>
-      <p class="small muted" style="margin:10px 0 0;text-align:center">Pagamento seguro pelo Asaas: Pix, boleto ou cartão. A assinatura renova sozinha e dá para cancelar quando quiser.</p>
-    </form>`;
-  $$('[data-pk]').forEach((b) => b.onclick = () => { planoEscolha = { plano: b.dataset.pk, periodo: b.dataset.pp }; $$('[data-pk]').forEach((x) => x.classList.toggle('on', x === b)); });
-  $('#payF').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = e.target, msg = $('#payMsg'), btn = $('#payBtn');
-    const erro = (t) => { msg.textContent = t; msg.hidden = false; btn.disabled = false; btn.textContent = 'Ir para o pagamento'; };
-    const doc = f.doc.value.replace(/\D/g, '');
-    if (doc.length !== 11 && doc.length !== 14) return erro('Digite um CPF (11 números) ou CNPJ (14 números).');
-    if (!NUVEM.sb || !NUVEM.logado) return erro('Sem internet agora. Conecte e tente de novo.');
-    const s2 = syncInfo(); s2.cobNome = f.nome.value.trim(); s2.cobDoc = f.doc.value.trim(); s2.cobTel = f.tel.value.trim(); save(true);
-    msg.hidden = true; btn.disabled = true; btn.textContent = 'Gerando pagamento…';
-    try {
-      const { data, error } = await NUVEM.sb.functions.invoke('assinar', { body: { ...planoEscolha, cpfCnpj: doc, nome: s2.cobNome, telefone: s2.cobTel } });
-      let res = data;
-      if (error) { try { res = await error.context.json(); } catch (_) { res = { erro: error.message }; } }
-      if (!res || res.erro || !res.url) return erro((res && res.erro) || 'Não foi possível gerar o pagamento. Tente de novo.');
-      await carregarPlano();
-      location.href = res.url;
-    } catch (err) { erro(traduzErro(err)); }
-  };
+      <div class="btn-row"><button type="button" class="btn ghost" id="payX">Voltar</button><button class="btn" id="payBtn">Ir para o pagamento</button></div>
+      <p class="small muted" style="margin:10px 0 0;text-align:center">Pix, boleto ou cartão, pelo Asaas. A assinatura renova sozinha e dá para cancelar quando quiser.</p>
+    </form>`, (sh) => {
+    $$('[data-per]', sh).forEach((b) => (b.onclick = () => { planoEscolha.periodo = b.dataset.per; $$('[data-per]', sh).forEach((x) => x.classList.toggle('on', x === b)); $('#plTot', sh).innerHTML = preco(); }));
+    $('#payX', sh).onclick = closeSheet;
+    $('#payF', sh).onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target, msg = $('#payMsg', sh), btn = $('#payBtn', sh);
+      const erro = (t) => { msg.textContent = t; msg.hidden = false; btn.disabled = false; btn.textContent = 'Ir para o pagamento'; };
+      const doc = f.doc.value.replace(/\D/g, '');
+      if (doc.length !== 11 && doc.length !== 14) return erro('Digite um CPF (11 números) ou CNPJ (14 números).');
+      if (!NUVEM.sb || !NUVEM.logado) return erro('Sem internet agora. Conecte e tente de novo.');
+      const s2 = syncInfo(); s2.cobNome = f.nome.value.trim(); s2.cobDoc = f.doc.value.trim(); s2.cobTel = f.tel.value.trim(); save(true);
+      msg.hidden = true; btn.disabled = true; btn.textContent = 'Gerando pagamento…';
+      try {
+        const { data, error } = await NUVEM.sb.functions.invoke('assinar', { body: { ...planoEscolha, cpfCnpj: doc, nome: s2.cobNome, telefone: s2.cobTel } });
+        let res = data;
+        if (error) { try { res = await error.context.json(); } catch (_) { res = { erro: error.message }; } }
+        if (!res || res.erro || !res.url) return erro((res && res.erro) || 'Não foi possível gerar o pagamento. Tente de novo.');
+        await carregarPlano();
+        location.href = res.url;
+      } catch (err) { erro(traduzErro(err)); }
+    };
+  });
 }
