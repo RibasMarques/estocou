@@ -2294,12 +2294,30 @@ document.addEventListener('keydown', (e) => {
   if (/^[0-9A-Za-z]$/.test(e.key)) kbBuf += e.key;
 });
 
+// ---------- Atualização automática ----------
+// Procura versão nova ao abrir e ao voltar para o app; quando chega,
+// recarrega sozinho num momento seguro (sem formulário ou janela aberta).
+function autoAtualizar() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  const tinhaVersao = !!navigator.serviceWorker.controller;
+  let pendente = false, recarregou = false;
+  const seguro = () => !document.body.classList.contains('sheet-open') && !location.hash.startsWith('#/form') && !(document.getElementById('scanOverlay') && !document.getElementById('scanOverlay').hidden);
+  const tentar = () => { if (pendente && !recarregou && seguro()) { recarregou = true; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaVersao) { pendente = true; tentar(); } });
+  window.addEventListener('hashchange', () => setTimeout(tentar, 50));
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    const checar = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checar(); tentar(); } });
+    setInterval(checar, 30 * 60 * 1000);
+  }).catch(() => {});
+}
+
 // ---------- Início ----------
 (async function init() {
   await loadState();
   if (typeof nuvemIniciar === 'function') await nuvemIniciar();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  autoAtualizar();
   $('#cartBar').onclick = () => checkoutSheet();
   const qk = $('#scanQuick'); if (qk) qk.onclick = async () => { await closeScanner(); quickSaleSheet(); };
   const pk = $('#scanPick'); if (pk) pk.onclick = async () => { await closeScanner(); escolherProdutoEntrada(); };
