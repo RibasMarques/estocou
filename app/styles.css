@@ -259,14 +259,17 @@ textarea { min-height: 70px; resize: vertical; }
 
 /* Bottom sheet */
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(20, 12, 18, .45); z-index: 60; }
+/* Janela no meio da tela (computador e celular) */
 .sheet {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
-  background: var(--bg); border-radius: 20px 20px 0 0;
-  max-height: 92vh; overflow-y: auto; padding: 8px 16px calc(20px + var(--safe-b));
-  max-width: 640px; margin: 0 auto; box-shadow: 0 -10px 30px rgba(0,0,0,.2);
-  animation: up .22s ease-out;
+  position: fixed; top: 50%; left: 50%; z-index: 61;
+  transform: translate(-50%, -50%);
+  width: min(600px, calc(100vw - 24px));
+  background: var(--bg); border-radius: 22px;
+  max-height: 88vh; overflow-y: auto; padding: 20px 18px;
+  box-shadow: 0 20px 50px rgba(20,12,18,.28);
+  animation: pop .2s ease-out;
 }
-.sheet::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: #d9cfd3; margin: 4px auto 12px; }
+@keyframes pop { from { transform: translate(-50%, -47%) scale(.97); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .alert { border-radius: 12px; padding: 12px 14px; font-size: 14px; margin: 10px 0; }
@@ -320,7 +323,7 @@ textarea { min-height: 70px; resize: vertical; }
 
 /* Janela de cadastro no celular: não deixar cortar com o teclado aberto */
 body.sheet-open { overflow: hidden; }
-.sheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; overflow-x: hidden; transition: bottom .15s; }
+.sheet { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; overflow-x: hidden; transition: top .15s; }
 .sheet input, .sheet select, .sheet textarea { font-size: 16px; max-width: 100%; min-width: 0; }
 .sheet .field { min-width: 0; }
 .sheet .two > * { min-width: 0; }

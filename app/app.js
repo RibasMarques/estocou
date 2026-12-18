@@ -122,8 +122,11 @@ function beep() {
     o.start(); o.stop(ctx.currentTime + 0.09);
   } catch (_) {}
 }
+let sheetBeforeClose = null; // chamada antes de a janela fechar (para guardar o que foi digitado)
 function openSheet(html, onMount) {
   const sh = $('#sheet');
+  if (!sh.hidden && sheetBeforeClose) { try { sheetBeforeClose(); } catch (_) {} }
+  sheetBeforeClose = null;
   sh.innerHTML = html; sh.hidden = false; $('#sheetBackdrop').hidden = false;
   document.body.classList.add('sheet-open');
   fitSheet();
@@ -131,6 +134,7 @@ function openSheet(html, onMount) {
   onMount && onMount(sh);
 }
 function closeSheet() {
+  if (sheetBeforeClose) { const f = sheetBeforeClose; sheetBeforeClose = null; try { f(); } catch (_) {} }
   if (typeof NUVEM !== 'undefined' && NUVEM.redesenharDepois) { NUVEM.redesenharDepois = false; setTimeout(() => { if ($('#sheet').hidden) render(); }, 50); }
   $('#sheet').hidden = true; $('#sheetBackdrop').hidden = true; $('#sheet').innerHTML = '';
   document.body.classList.remove('sheet-open');
@@ -140,9 +144,8 @@ function closeSheet() {
 function fitSheet() {
   const sh = $('#sheet'); const vv = window.visualViewport;
   if (!vv || sh.hidden) return;
-  const hidden = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); // altura do teclado
-  sh.style.bottom = hidden + 'px';
-  sh.style.maxHeight = Math.round(vv.height * 0.94) + 'px';
+  sh.style.top = Math.round(vv.offsetTop + vv.height / 2) + 'px'; // meio da área visível (acima do teclado)
+  sh.style.maxHeight = Math.round(vv.height * 0.92) + 'px';
 }
 if (window.visualViewport) {
   visualViewport.addEventListener('resize', fitSheet);
@@ -1489,11 +1492,14 @@ function saleDoneSheet(sale) {
 }
 
 // ----- Cadastro / edição de cliente -----
+let custDraft = null; // cadastro de cliente começado e não salvo
 function customerFormSheet(c, onSave, onCancel, preName = '') {
   const typed = String(preName || '').trim();
-  const x = c || { name: /[a-zA-ZÀ-ú]/.test(typed) ? typed : '', phone: /[a-zA-ZÀ-ú]/.test(typed) ? '' : typed, email: '', instagram: '', size: '', birthday: '', notes: '' };
+  const fromDraft = !c && !!custDraft && custDraft.brandId === S.currentBrandId && (!typed || custDraft.name.toLowerCase().startsWith(typed.toLowerCase()) || (/\d/.test(typed) && phoneDigits(custDraft.phone).includes(typed.replace(/\D/g, ''))));
+  const x = c || (fromDraft ? custDraft : null) || { name: /[a-zA-ZÀ-ú]/.test(typed) ? typed : '', phone: /[a-zA-ZÀ-ú]/.test(typed) ? '' : typed, email: '', instagram: '', size: '', birthday: '', notes: '' };
   openSheet(`
     <h3>${c ? 'Editar cliente' : 'Cliente nova'}</h3>
+    ${fromDraft ? `<div class="alert" id="cfDraftNote" style="display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--primary-soft)"><span>Continuando o cadastro que você começou.</span><button type="button" class="linkbtn" id="cfDraftClear" style="border:0;background:none;color:var(--primary);font:inherit;font-weight:700;cursor:pointer">Começar do zero</button></div>` : ''}
     <form id="cf" style="margin-top:10px">
       <label class="field"><span>Nome *</span><input name="cname" required value="${esc(x.name)}" placeholder="Ex.: Lucas Marques" autocapitalize="words"></label>
       <label class="field"><span>WhatsApp (com DDD)</span><input name="phone" type="tel" inputmode="tel" value="${esc(x.phone)}" placeholder="(11) 98765-4321"></label>
@@ -1509,6 +1515,21 @@ function customerFormSheet(c, onSave, onCancel, preName = '') {
     </form>`, (sh) => {
     let size = x.size || '';
     $$('#cfSize [data-s]', sh).forEach((b) => b.onclick = () => { size = size === b.dataset.s ? '' : b.dataset.s; $$('#cfSize [data-s]', sh).forEach((y) => y.classList.toggle('active', y.dataset.s === size)); });
+    let salvo = false;
+    sheetBeforeClose = () => {
+      if (c || salvo) return;
+      const f = $('#cf', sh); if (!f) return;
+      const d = { brandId: S.currentBrandId, name: f.cname.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), instagram: f.instagram.value.trim(), birthday: f.birthday.value.trim(), size, notes: f.notes.value.trim() };
+      custDraft = (d.name || d.phone || d.email || d.instagram || d.birthday || d.notes) ? d : null;
+    };
+    const dc = $('#cfDraftClear', sh);
+    if (dc) dc.onclick = () => {
+      custDraft = null; const f = $('#cf', sh);
+      ['cname', 'phone', 'email', 'instagram', 'birthday', 'notes'].forEach((k) => { f[k].value = ''; });
+      if (typed) { if (/[a-zA-ZÀ-ú]/.test(typed)) f.cname.value = typed; else f.phone.value = typed; }
+      size = ''; $$('#cfSize [data-s]', sh).forEach((y) => y.classList.remove('active'));
+      const n = $('#cfDraftNote', sh); if (n) n.hidden = true; f.cname.focus();
+    };
     $('#cfCancel', sh).onclick = () => (onCancel ? onCancel() : closeSheet());
     $('#cf', sh).onsubmit = (e) => {
       e.preventDefault(); const f = e.target;
@@ -1520,6 +1541,7 @@ function customerFormSheet(c, onSave, onCancel, preName = '') {
       let saved = c;
       if (c) Object.assign(c, data);
       else { saved = { id: uid(), brandId: S.currentBrandId, createdAt: new Date().toISOString(), ...data }; S.customers.push(saved); }
+      salvo = true; if (!c) custDraft = null;
       save(); toast(c ? 'Cliente atualizada' : 'Cliente cadastrada');
       onSave ? onSave(saved) : (closeSheet(), render());
     };
