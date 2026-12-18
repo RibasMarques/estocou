@@ -4,21 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Estocou — Controle de estoque para lojas de roupa</title>
-  <meta name="description" content="Bipe o código de barras da etiqueta com o celular e o estoque da sua loja de roupas se atualiza sozinho. Grade por cor e tamanho, alerta de esgotado e relatório de vendas. Teste grátis por 14 dias.">
+  <meta name="description" content="Bipe o código de barras da etiqueta com o celular e o estoque da sua loja de roupas se atualiza sozinho. Clientes, fiado, mensagens no WhatsApp e e-mail e relatórios. Teste grátis por 14 dias.">
   <meta name="theme-color" content="#5b2a4e">
   <meta property="og:title" content="Estocou — Estocou. Bipou. Vendeu.">
   <meta property="og:description" content="Controle de estoque para lojas de roupa, direto no celular. Teste grátis por 14 dias.">
   <link rel="icon" href="app/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="landing.css">
 </head>
 <body>
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a href="#" class="logo"><img src="app/icon.svg" alt="" width="32" height="32">Estocou</a>
+    <a href="#" class="logo"><span class="mark"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></svg></span>estocou.</a>
     <nav class="links">
-      <a href="#como">Como funciona</a>
       <a href="#recursos">Recursos</a>
+      <a href="#como">Como funciona</a>
       <a href="#planos">Planos</a>
       <a href="#duvidas">Dúvidas</a>
     </nav>
@@ -34,38 +36,44 @@
   <section class="hero">
     <div class="wrap hero-in">
       <div class="hero-text">
-        <span class="eyebrow">Para lojas de roupa e boutiques</span>
+        <span class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> Para lojas de roupa e boutiques</span>
         <h1>Estocou.<br>Bipou.<br><em>Vendeu.</em></h1>
-        <p class="lead">Aponte a câmera do celular para o <b>código de barras da etiqueta</b>, a mesma que já vem do fornecedor, e registre a venda em segundos. O estoque se atualiza na hora, por cor e por tamanho.</p>
+        <p class="lead">O sistema da sua loja na palma da mão. Bipe a etiqueta com a câmera do celular, registre a venda em segundos e veja o estoque se atualizar sozinho, por cor e tamanho.</p>
         <div class="hero-cta">
-          <a href="#planos" class="btn lg">Começar teste grátis de 14 dias</a>
+          <a href="#planos" class="btn lg">Testar grátis por 14 dias <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
           <a href="#como" class="btn ghost lg">Ver como funciona</a>
         </div>
         <ul class="ticks">
-          <li>Sem cartão para testar</li>
-          <li>Nada para instalar</li>
-          <li>Funciona no iPhone e no Android</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Sem cartão para testar</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Nada para instalar</li>
+          <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> iPhone, Android e computador</li>
         </ul>
       </div>
 
-      <!-- Mockup do celular -->
-      <div class="phone" aria-hidden="true">
-        <div class="phone-screen">
-          <div class="ph-top"><b>Minha Loja</b><span>Início</span></div>
-          <div class="ph-scan"><span class="bars"></span><div><b>Escanear peça</b><small>Aponte para a etiqueta</small></div></div>
-          <div class="ph-sheet">
-            <div class="ph-prod">
-              <div class="ph-thumb">CL</div>
-              <div><b>Camisa de linho</b><small><i class="dot" style="background:#111"></i>Preto · Tam. M</small><code>7891000000004</code></div>
+      <!-- Celular com a tela do app -->
+      <div class="stage" aria-hidden="true">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="scr">
+            <div class="s-top"><div><b>Visão geral</b><small>Bem-vinda de volta!</small></div><span class="s-pill">Minha Loja</span></div>
+            <div class="s-act main"><span class="s-ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg></span><div><b>Vender peça</b><small>Bipe o código de barras</small></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+            <div class="s-act"><span class="s-ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span><div><b>Venda rápida</b><small>Registre pelo valor</small></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+            <div class="s-act"><span class="s-ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/></svg></span><div><b>Entrada de mercadoria</b><small>Atualize seu estoque</small></div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+            <div class="s-panel">
+              <b class="s-h">Resumo da loja</b>
+              <div class="s-stats">
+                <div><span class="s-si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><small>Peças vendidas hoje</small><b>12</b></div>
+                <div><span class="s-si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><small>Vendido hoje</small><b>R$ 1.284</b></div>
+                <div><span class="s-si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></svg></span><small>Peças em estoque</small><b>486</b></div>
+                <div><span class="s-si warn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><small>Para repor</small><b>7</b></div>
+              </div>
             </div>
-            <div class="ph-kpis"><div><b>4</b><small>em estoque</small></div><div><b>R$ 189,90</b><small>preço</small></div></div>
-            <div class="ph-step"><span>−</span><b>1</b><span>+</span></div>
-            <div class="ph-btn">Registrar venda · R$ 189,90</div>
-            <small class="ph-label">Outras cores / tamanhos</small>
-            <div class="ph-row"><span><i class="dot" style="background:#fff;border:1px solid #ccc"></i>Branco · P</span><em>2 un.</em></div>
-            <div class="ph-row"><span><i class="dot" style="background:#fff;border:1px solid #ccc"></i>Branco · M</span><em class="bad">Esgotado</em></div>
+            <div class="s-nav"><span class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg></span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></svg></span><span class="fab"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg></span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span></div>
           </div>
         </div>
+        <div class="float f1"><span class="f-ic ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><div><b>Venda registrada!</b><small>Camisa de linho · M · R$ 189,90</small></div></div>
+        <div class="float f2"><span class="f-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><div><b>Agradecimento enviado</b><small>WhatsApp e e-mail da cliente</small></div></div>
+        <div class="float f3"><span class="f-ic warn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><div><b>Estoque baixo</b><small>Vestido midi · Preto · P</small></div></div>
       </div>
     </div>
   </section>
@@ -73,10 +81,103 @@
   <!-- FAIXA -->
   <section class="strip">
     <div class="wrap strip-in">
-      <div><b>Código do fornecedor</b><span>Não precisa reetiquetar nada</span></div>
-      <div><b>Grade cor × tamanho</b><span>Do jeito que a loja pensa</span></div>
-      <div><b>Alerta de esgotado</b><span>Nunca venda o que não tem</span></div>
-      <div><b>Na palma da mão</b><span>Direto no navegador do celular</span></div>
+      <div><span class="st-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg></span><div><b>Código do fornecedor</b><span>Não precisa reetiquetar nada</span></div></div>
+      <div><span class="st-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg></span><div><b>Grade cor × tamanho</b><span>Do jeito que a loja pensa</span></div></div>
+      <div><span class="st-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><div><b>Alerta de esgotado</b><span>Nunca venda o que não tem</span></div></div>
+      <div><span class="st-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span><div><b>Salvo na nuvem</b><span>No celular e no computador</span></div></div>
+    </div>
+  </section>
+
+  <!-- DESTAQUES -->
+  <section id="recursos" class="section">
+    <div class="wrap">
+      <span class="eyebrow center">Por que o Estocou</span>
+      <h2 class="center">Menos caderno, mais vendas</h2>
+      <p class="center muted sub">Tudo o que a sua loja precisa para vender, cuidar das clientes e saber exatamente o que tem na arara.</p>
+
+      <div class="hl">
+        <div class="hl-text">
+          <span class="hl-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg></span>
+          <h3>Venda em segundos, sem errar o estoque</h3>
+          <p>Aponte a câmera para a etiqueta e a peça aparece com cor, tamanho, preço e quanto tem. Monte a sacola, escolha Pix, cartão (com parcelas), dinheiro ou fiado e pronto: o estoque baixa sozinho.</p>
+          <ul class="mini">
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Usa o código de barras que já vem do fornecedor</li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Leitor de balcão USB ou Bluetooth também funciona</li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Venda rápida pelo valor quando a loja está cheia</li>
+          </ul>
+        </div>
+        <div class="hl-vis">
+          <div class="card-ui">
+            <div class="cu-head"><b>Finalizar venda</b><span class="cu-pill">2 peças</span></div>
+            <div class="cu-item"><span class="cu-th"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span><div><b>Camisa de linho</b><small><i class="dot" style="background:#f3efe6;border:1px solid #ddd"></i>Off-white · M</small></div><b>R$ 189,90</b></div>
+            <div class="cu-item"><span class="cu-th"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span><div><b>Saia midi plissada</b><small><i class="dot" style="background:#5b2a4e"></i>Vinho · P</small></div><b>R$ 159,90</b></div>
+            <div class="cu-pays"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 4.2 4.2a3 3 0 0 0 2.1.9H20l-6 6a2.8 2.8 0 0 1-4 0l-6-6h1.7a3 3 0 0 0 2.1-.9z"/><path d="M4 17h1.7a3 3 0 0 1 2.1.9L12 22l4.2-4.1a3 3 0 0 1 2.1-.9H20l-6-6a2.8 2.8 0 0 0-4 0z"/></svg>Pix</span><span class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>Crédito</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>Dinheiro</span><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>Fiado</span></div>
+            <div class="cu-tot"><span>Total · 3× de R$ 116,60</span><b>R$ 349,80</b></div>
+            <div class="cu-btn">Confirmar venda</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hl rev">
+        <div class="hl-text">
+          <span class="hl-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
+          <h3>Clientes que voltam a comprar</h3>
+          <p>Cada cliente com histórico, tamanho que usa, cores que mais compra e aniversário. Ao finalizar a venda, o agradecimento sai pronto no WhatsApp e por e-mail, com as peças, a forma de pagamento e o prazo de troca.</p>
+          <ul class="mini">
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Fiado com vencimento e lembrete de pagamento</li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Condicional: a cliente leva para provar em casa</li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Convite para postar e marcar a loja no Instagram</li>
+          </ul>
+        </div>
+        <div class="hl-vis">
+          <div class="chat">
+            <div class="ch-head"><span class="ch-av">L</span><div><b>Lucas</b><small>online</small></div></div>
+            <div class="bubble">Oi, Lucas! 💛<br><br>Que alegria ter você aqui na <b>Minha Loja</b>! Muito obrigada pela confiança e pela compra.<br><br>🛍️ <b>O que você levou:</b><br>• Camisa linho M da cor Off-white<br><br>💰 Total: R$ 189,90<br>💳 Pago via: Pix<br><br>🔄 Se precisar trocar, você tem até 25/12.<br><br>📸 Se postar com a peça, marca a gente! ✨<span class="tm">14:32 ✓✓</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hl">
+        <div class="hl-text">
+          <span class="hl-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+          <h3>Sua loja inteira em números</h3>
+          <p>Quanto vendeu hoje, na semana e no mês, ticket médio, campeões de venda e o que precisa repor. Baixe planilhas de vendas, estoque, clientes e fiado com um toque.</p>
+          <ul class="mini">
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Relatórios por período</li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Abre no Excel, Google Planilhas ou Numbers</li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Até 3 lojas na mesma conta (plano Completo)</li>
+          </ul>
+        </div>
+        <div class="hl-vis">
+          <div class="card-ui">
+            <div class="cu-head"><b>Resumo do período</b><span class="cu-pill">Este mês</span></div>
+            <div class="cu-kpis"><div><small>Peças vendidas</small><b>214</b></div><div><small>Total vendido</small><b>R$ 23.480</b></div><div><small>Ticket médio</small><b>R$ 168</b></div></div>
+            <div class="bars"><i style="height:38%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:70%"></i><i style="height:58%"></i><i style="height:86%"></i><i style="height:64%"></i></div>
+            <b class="cu-sub">Mais vendidos</b>
+            <div class="cu-rank"><span>1</span>Vestido midi canelado<b>32</b></div>
+            <div class="cu-rank"><span>2</span>Camisa de linho<b>27</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECURSOS -->
+  <section class="section alt">
+    <div class="wrap">
+      <span class="eyebrow center">Recursos</span>
+      <h2 class="center">Feito para quem é detalhista com o estoque</h2>
+      <div class="features">
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg></span><h3>Grade de estoque</h3><p>Cor × tamanho de cada modelo, com esgotados e estoque baixo em destaque.</p></article>
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><h3>Fotos das peças</h3><p>Até 6 fotos por peça, pela câmera ou galeria. O cadastro não se perde se o app fechar.</p></article>
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></span><h3>Outras cores e tamanhos</h3><p>Ao bipar, já aparece o que tem do mesmo modelo para oferecer à cliente.</p></article>
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/></svg></span><h3>Entradas e contagem</h3><p>Registre o que chegou do fornecedor e ajuste o estoque depois da contagem.</p></article>
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span><h3>Fiado sob controle</h3><p>Quem deve, quanto falta e quando vence, com lembrete pronto para enviar.</p></article>
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/></svg></span><h3>Condicional</h3><p>A cliente leva para casa; na volta, você marca o que ficou e o que voltou.</p></article>
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><h3>Agradecimento automático</h3><p>Mensagem pós-venda no WhatsApp e no e-mail, com o nome da cliente.</p></article>
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 19h2M19 15h2M15 19v2"/></svg></span><h3>QR code e etiquetas</h3><p>Lê QR e código de barras. Peça sem código? Imprima etiquetas com QR.</p></article>
+        <article><span class="f-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span><h3>Salvo na nuvem</h3><p>Troque de celular ou use em vários aparelhos: tudo fica na sua conta.</p></article>
+      </div>
     </div>
   </section>
 
@@ -84,173 +185,100 @@
   <section id="como" class="section">
     <div class="wrap">
       <span class="eyebrow center">Como funciona</span>
-      <h2 class="center">Três passos, e a loja inteira organizada</h2>
+      <h2 class="center">Três passos e a loja organizada</h2>
       <div class="steps">
-        <article>
-          <span class="num">1</span>
-          <h3>Cadastre as peças</h3>
-          <p>Nome, foto, fornecedor, preço e a grade de cores e tamanhos. Bipe o código de barras de cada etiqueta e pronto: cada variação fica com o seu código.</p>
-        </article>
-        <article>
-          <span class="num">2</span>
-          <h3>Bipe na hora da venda</h3>
-          <p>A cliente escolheu a peça? Abra o Estocou, aponte a câmera para a etiqueta e a peça aparece na tela, com cor, tamanho, preço e quantidade disponível.</p>
-        </article>
-        <article>
-          <span class="num">3</span>
-          <h3>Vendeu, atualizou</h3>
-          <p>Um toque em <b>Registrar venda</b> e o estoque baixa na hora. Se a peça acabou, o Estocou avisa e bloqueia a venda.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- RECURSOS -->
-  <section id="recursos" class="section alt">
-    <div class="wrap">
-      <span class="eyebrow center">Recursos</span>
-      <h2 class="center">Feito para quem é detalhista com o estoque</h2>
-      <div class="features">
-        <article><span class="ic">▦</span><h3>Grade de estoque</h3><p>Tabela de cor × tamanho de cada modelo, com esgotados em vermelho e estoque baixo em laranja.</p></article>
-        <article><span class="ic">▍▍</span><h3>Leitor de código de barras</h3><p>Pela câmera do celular, por leitor USB/Bluetooth ou digitando o código. Lê EAN-13, Code 128 e outros.</p></article>
-        <article><span class="ic">⚑</span><h3>Alerta de estoque baixo</h3><p>Defina o mínimo de cada variação e veja na tela inicial o que precisa repor.</p></article>
-        <article><span class="ic">⇄</span><h3>Outras cores e tamanhos</h3><p>Ao bipar, o Estocou já mostra o que tem do mesmo modelo, para oferecer outra opção à cliente.</p></article>
-        <article><span class="ic">$</span><h3>Vendas do dia</h3><p>Quanto vendeu hoje, na semana e no mês, e os campeões de venda. Vendeu errado? Desfaça com um toque.</p></article>
-        <article><span class="ic">＋</span><h3>Entradas e contagem</h3><p>Registre a mercadoria que chegou do fornecedor e ajuste o estoque depois da contagem.</p></article>
-        <article><span class="ic">◎</span><h3>Várias marcas</h3><p>Cada marca ou loja com o seu inventário separado, tudo na mesma conta.</p></article>
-        <article><span class="ic">⤓</span><h3>Planilhas e backup</h3><p>Exporte o estoque e as vendas para o Excel quando quiser.</p></article>
-        <article><span class="ic">🧺</span><h3>Consignado (condicional)</h3><p>A cliente leva as peças para casa e decide depois. Fica tudo em espera no nome dela; na volta, você marca o que ela comprou e o que devolveu.</p></article>
-        <article><span class="ic">⚡</span><h3>Venda rápida</h3><p>Loja cheia e sem tempo de bipar? Lance só o valor e confira a peça depois, com calma.</p></article>
-        <article><span class="ic">🔄</span><h3>Troca em até 10 dias</h3><p>Prazo de troca na mensagem de agradecimento, troca com diferença de valor e crédito para a cliente.</p></article>
-        <article><span class="ic">▣</span><h3>QR code e etiquetas</h3><p>Lê QR code e código de barras. Peça sem código? Imprima etiquetas com QR. QR com link já traz a foto da peça.</p></article>
-        <article><span class="ic">📷</span><h3>Várias fotos por peça</h3><p>Até 6 fotos de cada peça, pela câmera ou galeria, e o cadastro fica salvo mesmo se o app fechar.</p></article>
-        <article><span class="ic">💬</span><h3>Clientes e WhatsApp</h3><p>Histórico de compras, fiado, crédito e mensagem de agradecimento no WhatsApp com um toque.</p></article>
-        <article><span class="ic">☁︎</span><h3>Salvo na nuvem</h3><p>Troque de celular ou use em vários aparelhos: os dados ficam guardados na sua conta.</p></article>
-        <article><span class="ic">🔑</span><h3>Fácil de começar</h3><p>Funciona no navegador do celular, sem instalar nada. Esqueceu a senha? Recupere pelo e-mail.</p></article>
+        <article><span class="num">01</span><span class="s-big"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/></svg></span><h3>Cadastre as peças</h3><p>Fotos, preço, cores e tamanhos. Bipe a etiqueta de cada variação e pronto.</p></article>
+        <article><span class="num">02</span><span class="s-big"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg></span><h3>Bipe na hora da venda</h3><p>A peça aparece na tela com cor, tamanho, preço e quanto tem em estoque.</p></article>
+        <article><span class="num">03</span><span class="s-big"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><h3>Vendeu, atualizou</h3><p>O estoque baixa na hora e a cliente recebe o agradecimento. Se acabou, o Estocou avisa.</p></article>
       </div>
     </div>
   </section>
 
   <!-- PLANOS -->
-  <section id="planos" class="section">
+  <section id="planos" class="section alt">
     <div class="wrap">
       <span class="eyebrow center">Planos</span>
       <h2 class="center">Comece grátis. Escolha depois.</h2>
-      <p class="center muted">14 dias grátis em qualquer plano, sem cartão. Cancele quando quiser.</p>
+      <p class="center muted sub">14 dias grátis com todos os recursos do plano Completo, sem cartão. Cancele quando quiser.</p>
 
-      <div class="billing" role="tablist" aria-label="Período de cobrança">
-        <button class="on" data-bill="mensal" role="tab" aria-selected="true">Mensal</button>
-        <button data-bill="anual" role="tab" aria-selected="false">Anual <span class="save">2 meses grátis</span></button>
-      </div>
-
-      <div class="plans">
-        <article class="plan">
-          <h3>Essencial</h3>
-          <p class="muted">Para a loja que quer sair do caderno e da planilha.</p>
-          <div class="price" data-mensal="29,90" data-anual="299">
-            <span class="cur">R$</span><b>29,90</b><span class="per">/mês</span>
-          </div>
-          <p class="price-note" data-mensal="Cobrado todo mês" data-anual="R$ 299 por ano · equivale a R$ 24,92/mês">Cobrado todo mês</p>
-          <a href="app/?plano=essencial&amp;periodo=mensal" data-plano="essencial" class="btn block ghost">Testar grátis</a>
-          <ul>
-            <li>1 loja / marca</li>
-            <li>Produtos e variações ilimitados</li>
-            <li>Bipar pelo celular para vender e dar entrada</li>
-            <li>Grade cor × tamanho e alertas de esgotado</li>
-            <li>Foto e descrição por voz das peças</li>
-            <li>Relatório de vendas</li>
-            <li>Suporte por WhatsApp</li>
+      <div class="pl-cards">
+        <article class="pl-card">
+          <div class="pl-head"><span class="pl-ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></span><div><h3>Essencial</h3><p>Estoque, vendas e controle da sua loja.</p></div></div>
+          <div class="pl-price">R$ 29,90<small>/mês</small></div>
+          <ul class="pl-list">
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Controle de estoque</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Cadastro de produtos (bipagem)</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Registro de vendas</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Relatórios de vendas e estoque</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Gestão de <b>1 loja</b></span></li>
           </ul>
+          <a href="app/?plano=essencial&amp;periodo=mensal" class="btn ghost block">Testar grátis</a>
         </article>
-
-        <article class="plan featured">
-          <span class="tag">Mais escolhido</span>
-          <h3>Completo</h3>
-          <p class="muted">Para quem quer conhecer as clientes e vender mais para elas.</p>
-          <div class="price" data-mensal="39,90" data-anual="399">
-            <span class="cur">R$</span><b>39,90</b><span class="per">/mês</span>
-          </div>
-          <p class="price-note" data-mensal="Cobrado todo mês" data-anual="R$ 399 por ano · equivale a R$ 33,25/mês">Cobrado todo mês</p>
-          <a href="app/?plano=completo&amp;periodo=mensal" data-plano="completo" class="btn block">Testar grátis</a>
-          <ul>
-            <li>Tudo do Essencial</li>
-            <li><b>Clientes com histórico</b>, cores e tamanhos favoritos</li>
-            <li><b>Fiado</b>: quem deve, vencimentos e lembrete de pagamento</li>
-            <li>Agradecimento pós-compra por WhatsApp e e-mail</li>
-            <li>Até 3 lojas / marcas</li>
-            <li>Planilhas de estoque, vendas e clientes</li>
-            <li>Suporte prioritário</li>
+        <article class="pl-card top">
+          <span class="pl-badge"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.52 2.3a.53.53 0 0 1 .96 0l2.31 4.68a2.12 2.12 0 0 0 1.6 1.16l5.16.76a.53.53 0 0 1 .3.9l-3.74 3.64a2.12 2.12 0 0 0-.61 1.88l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0L6.4 21.02a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.88L2.16 9.8a.53.53 0 0 1 .3-.9l5.16-.76a2.12 2.12 0 0 0 1.6-1.16z"/></svg> Mais escolhido</span>
+          <div class="pl-head"><span class="pl-ico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.56 3.27a.5.5 0 0 1 .88 0l2.95 5.6a1 1 0 0 0 1.52.29L21.18 5.5a.5.5 0 0 1 .8.52l-2.83 10.25a1 1 0 0 1-.96.73H5.81a1 1 0 0 1-.96-.73L2.02 6.02a.5.5 0 0 1 .8-.52l4.27 3.66a1 1 0 0 0 1.52-.29z"/><path d="M5 21h14"/></svg></span><div><h3>Completo</h3><p>Gestão completa, comunicação e relatórios.</p></div></div>
+          <div class="pl-price">R$ 39,90<small>/mês</small></div>
+          <ul class="pl-list">
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Tudo do Essencial</b></span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Cadastro e gestão de clientes</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Controle de fiado (crediário)</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span class="li-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span><span>Mensagens por <b>WhatsApp</b></span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span class="li-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span>Mensagens por <b>e-mail</b></span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span class="li-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-3"/><path d="M13 17V9"/><path d="M18 17V5"/></svg></span><span>Relatórios gerenciais completos</span></li>
+            <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span class="li-i"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg></span><span>Gestão de até <b>3 lojas</b></span></li>
           </ul>
-        </article>
-
-        <article class="plan lifetime">
-          <span class="tag gold">Lote fundador · só 30 vagas</span>
-          <h3>Vitalício</h3>
-          <p class="muted">Pague uma vez e use para sempre. Só para as 30 primeiras lojas; depois, a oferta sai do site.</p>
-          <div class="price static">
-            <span class="cur">R$</span><b>997</b><span class="per"> único</span>
-          </div>
-          <p class="price-note">ou 12× no cartão</p>
-          <a href="app/?plano=fundador" class="btn block gold">Garantir minha vaga</a>
-          <ul>
-            <li>Plano Completo <b>para sempre</b></li>
-            <li>Sem mensalidade</li>
-            <li>Atualizações incluídas</li>
-            <li>Selo de loja fundadora</li>
-          </ul>
+          <a href="app/?plano=completo&amp;periodo=mensal" class="btn block"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg> Testar grátis</a>
         </article>
       </div>
-      <p class="center small muted">Preços em reais. Pagamento por Pix, cartão ou boleto.</p>
+
+      <div class="pl-anual">
+        <span class="pl-an-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
+        <div class="pl-an-txt"><b>Planos anuais com 2 meses grátis</b><span>Pague o equivalente a 10 meses e use por 12.</span></div>
+        <a class="pl-an-opt" href="app/?plano=essencial&amp;periodo=anual"><small>Essencial anual</small><b>R$ 299,00<i>/ano</i></b><span>2 meses grátis</span></a>
+        <a class="pl-an-opt" href="app/?plano=completo&amp;periodo=anual"><small>Completo anual</small><b>R$ 399,00<i>/ano</i></b><span>2 meses grátis</span></a>
+      </div>
+
+      <div class="pl-fund">
+        <span class="pl-an-ic gold"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span>
+        <div><b>Vitalício · lote fundador</b><span>Plano Completo para sempre, pagando uma vez só: <b>R$ 997</b> (ou 12× no cartão). Só para as 30 primeiras lojas.</span></div>
+        <a href="app/?plano=fundador" class="btn ghost">Garantir minha vaga</a>
+      </div>
+      <p class="center small muted" style="margin-top:18px">Preços em reais. Pagamento por Pix, cartão ou boleto.</p>
     </div>
   </section>
 
   <!-- DÚVIDAS -->
-  <section id="duvidas" class="section alt">
+  <section id="duvidas" class="section">
     <div class="wrap narrow">
       <span class="eyebrow center">Dúvidas</span>
       <h2 class="center">Perguntas frequentes</h2>
-      <details><summary>Preciso baixar algum aplicativo?</summary><p>Não. O Estocou funciona direto no navegador do celular, do tablet ou do computador. Se quiser, você adiciona um atalho na tela inicial e ele abre como um aplicativo.</p></details>
+      <details><summary>Preciso baixar algum aplicativo?</summary><p>Não. O Estocou funciona direto no navegador do celular, do tablet ou do computador. Se quiser, adicione um atalho na tela inicial e ele abre como um aplicativo.</p></details>
       <details><summary>Funciona no iPhone?</summary><p>Sim, no iPhone (Safari) e no Android (Chrome). Na primeira vez que você escanear, o celular pede permissão para usar a câmera.</p></details>
       <details><summary>Preciso trocar as etiquetas das peças?</summary><p>Não. O Estocou usa o código de barras que já vem do fornecedor. Você só bipa a etiqueta uma vez no cadastro.</p></details>
-      <details><summary>E se a peça não tiver código de barras?</summary><p>Você pode cadastrar a peça sem código e vender pela busca do nome, ou digitar um código interno seu.</p></details>
+      <details><summary>E se a peça não tiver código de barras?</summary><p>Você pode vender pela busca do nome, digitar um código seu ou imprimir etiquetas com QR code pelo próprio Estocou.</p></details>
+      <details><summary>As mensagens para as clientes saem sozinhas?</summary><p>Ao confirmar a venda, o WhatsApp abre com o agradecimento pronto e você só toca em enviar. Se a cliente tiver e-mail cadastrado, o e-mail sai automaticamente.</p></details>
       <details><summary>Funciona com leitor de código de barras de balcão?</summary><p>Sim. Leitores USB ou Bluetooth funcionam como teclado e o Estocou reconhece o código automaticamente.</p></details>
-      <details><summary>Posso cancelar quando quiser?</summary><p>Pode. Nos planos mensais não há fidelidade: você cancela e não é cobrada no mês seguinte. Antes de sair, dá para baixar seu estoque e suas vendas em planilha.</p></details>
-      <details><summary>O que é o plano vitalício?</summary><p>É um pagamento único que dá acesso ao plano Completo enquanto o Estocou existir, sem mensalidade. É uma oferta de lançamento, só para as 30 primeiras lojas: quando as vagas acabam, ela sai do site. Recursos futuros que tenham custo por uso, como envio automático de mensagens ou emissão de nota fiscal, poderão ser contratados à parte.</p></details>
+      <details><summary>Posso cancelar quando quiser?</summary><p>Pode. Nos planos mensais não há fidelidade. Antes de sair, dá para baixar seu estoque, vendas e clientes em planilha.</p></details>
+      <details><summary>O que é o plano vitalício?</summary><p>É um pagamento único que dá acesso ao plano Completo enquanto o Estocou existir, sem mensalidade. É uma oferta de lançamento, só para as 30 primeiras lojas. Recursos futuros com custo por uso, como emissão de nota fiscal, poderão ser contratados à parte.</p></details>
     </div>
   </section>
 
   <!-- CTA FINAL -->
   <section class="final">
     <div class="wrap final-in">
+      <span class="fin-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></svg></span>
       <h2>Chega de vender peça que já acabou.</h2>
       <p>Teste o Estocou por 14 dias, sem cartão e sem compromisso.</p>
-      <a href="#planos" class="btn lg light">Começar agora</a>
+      <a href="#planos" class="btn lg light">Começar agora <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <a href="#" class="logo"><img src="app/icon.svg" alt="" width="28" height="28">Estocou</a>
+    <a href="#" class="logo"><span class="mark sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></svg></span>estocou.</a>
     <span class="muted small">© 2026 Estocou · Controle de estoque para lojas de roupa</span>
   </div>
 </footer>
-
-<script>
-  // Alterna preços mensal / anual
-  document.querySelectorAll('[data-bill]').forEach((btn) => btn.addEventListener('click', () => {
-    const mode = btn.dataset.bill;
-    document.querySelectorAll('[data-bill]').forEach((b) => {
-      b.classList.toggle('on', b === btn); b.setAttribute('aria-selected', b === btn);
-    });
-    document.querySelectorAll('.price:not(.static)').forEach((p) => {
-      p.querySelector('b').textContent = p.dataset[mode];
-      p.querySelector('.per').textContent = mode === 'anual' ? '/ano' : '/mês';
-    });
-    document.querySelectorAll('.price-note[data-mensal]').forEach((n) => (n.textContent = n.dataset[mode]));
-    // Leva o período escolhido para o app
-    document.querySelectorAll('a[data-plano]').forEach((a) => (a.href = 'app/?plano=' + a.dataset.plano + '&periodo=' + mode));
-  }));
-</script>
 </body>
 </html>
