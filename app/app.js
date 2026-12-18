@@ -185,11 +185,11 @@ function thumbHTML(p, cls = '') {
 const MAX_FOTOS = 6;
 function photosOf(p) { return p ? (p.photos && p.photos.length ? p.photos : (p.photo ? [p.photo] : [])) : []; }
 function setPhotos(p, arr) { p.photos = arr.slice(0, MAX_FOTOS); p.photo = p.photos[0] || ''; }
-function bindPhotoStrip(box, list, onChange) {
+function bindPhotoStrip(box, list, onChange, big = false) {
   const draw = () => {
-    box.innerHTML = `<div class="photo-strip">${list.map((ph, i) => `<div class="ph"><img src="${ph}" alt="Foto ${i + 1}">${i === 0 ? '<span class="cap">Capa</span>' : ''}<button type="button" data-rmph="${i}" aria-label="Remover foto">×</button></div>`).join('')}
-      ${list.length < MAX_FOTOS ? `<label class="ph add">📷<small>${list.length ? '+ Foto' : 'Tirar foto'}</small><input type="file" accept="image/*" capture="environment" data-addph hidden></label>
-      <label class="ph add">🖼️<small>Galeria</small><input type="file" accept="image/*" multiple data-addph hidden></label>` : ''}</div>`;
+    box.innerHTML = `<div class="photo-strip${big ? ' big' : ''}">${list.map((ph, i) => `<div class="ph"><img src="${ph}" alt="Foto ${i + 1}">${i === 0 ? `<span class="cap">${big ? 'Principal' : 'Capa'}</span>` : ''}<button type="button" data-rmph="${i}" aria-label="Remover foto">×</button></div>`).join('')}
+      ${list.length < MAX_FOTOS ? `<label class="ph add">${big ? ic('camera') : '📷'}<small>${list.length ? '+ Foto' : 'Tirar foto'}</small><input type="file" accept="image/*" capture="environment" data-addph hidden></label>
+      <label class="ph add">${big ? ic('imagePlus') : '🖼️'}<small>${big ? 'Adicionar da galeria' : 'Galeria'}</small><input type="file" accept="image/*" multiple data-addph hidden></label>` : ''}</div>`;
     $$('[data-rmph]', box).forEach((b) => b.onclick = () => { list.splice(+b.dataset.rmph, 1); draw(); onChange && onChange(); });
     $$('[data-addph]', box).forEach((inp) => inp.onchange = async (e) => {
       const files = [...e.target.files].slice(0, MAX_FOTOS - list.length);
@@ -235,14 +235,60 @@ function offerDraft() {
   });
 }
 
-function setHeader(title, { back = false } = {}) {
+
+// ---------- Ícones de traço fino (Lucide, licença ISC) ----------
+const ICONS = {
+  grid: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
+  package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>',
+  packagePlus: '<path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/>',
+  packageX: '<path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/><path d="m17 13 5 5m-5 0 5-5"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/>',
+  zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  chev: '<path d="m6 9 6 6 6-6"/>',
+  tick: '<path d="m5 12 5 5 9-10"/>',
+  imagePlus: '<path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/><circle cx="9" cy="9" r="2"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  minus: '<path d="M5 12h14"/>',
+  pix: '<path d="m12 2 4.2 4.2a3 3 0 0 0 2.1.9H20l-6 6a2.8 2.8 0 0 1-4 0l-6-6h1.7a3 3 0 0 0 2.1-.9z"/><path d="M4 17h1.7a3 3 0 0 1 2.1.9L12 22l4.2-4.1a3 3 0 0 1 2.1-.9H20l-6-6a2.8 2.8 0 0 0-4 0z"/>',
+  card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+  cash: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+  shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+  qr: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 19h2M19 15h2M15 19v2"/>',
+  swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  basket: '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
+};
+const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+const fillIcons = (root = document) => root.querySelectorAll('[data-ic]').forEach((el) => { if (!el.firstChild) el.innerHTML = ic(el.dataset.ic); });
+fillIcons();
+
+function setHeader(title, { back = false, sub = '' } = {}) {
   $('#pageTitle').textContent = title;
+  $('#pageSub').textContent = sub;
   const b = brand();
   $('#brandName').textContent = b ? b.name : '';
   $('#backBtn').hidden = !back;
   $('#switchBrandBtn').hidden = !b;
   $('#moreBtn').hidden = !b;
   $('#bottomNav').hidden = !b;
+  $('#tbNav').hidden = true;
+  $('#sideNav').hidden = !b;
+  document.body.classList.toggle('has-side', !!b);
 }
 $('#backBtn').onclick = () => history.length > 1 ? history.back() : (location.hash = '#/inicio');
 $('#switchBrandBtn').onclick = () => (location.hash = '#/marcas');
@@ -268,7 +314,7 @@ function render() {
   if (r !== 'marcas' && !brand()) r = 'marcas';
   if (r !== 'form') resumeScanAfterForm = null;
   if (r !== 'form' && formSujo) { formSujo = false; setTimeout(offerDraft, 350); }
-  $$('.bottom-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === r || (r === 'produto' && a.dataset.nav === 'produtos') || (r === 'cliente' && a.dataset.nav === 'clientes')));
+  $$('.bottom-nav a, .sb-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === r || (r === 'produto' && a.dataset.nav === 'produtos') || (r === 'cliente' && a.dataset.nav === 'clientes')));
   closeSheet();
   window.scrollTo(0, 0);
   (routes[r] || viewHome)(arg ? decodeURIComponent(arg) : undefined);
@@ -279,7 +325,7 @@ window.addEventListener('hashchange', render);
 // ---------- Tela: Marcas ----------
 function viewBrands() {
   setHeader('Marcas');
-  $('#bottomNav').hidden = true; $('#switchBrandBtn').hidden = true;
+  $('#bottomNav').hidden = true; $('#tbNav').hidden = true; $('#switchBrandBtn').hidden = true; $('#sideNav').hidden = true; document.body.classList.remove('has-side');
   $('#brandName').textContent = 'Escolha ou cadastre uma marca';
   const items = S.brands.map((b) => {
     const ps = productsOf(b.id);
@@ -309,7 +355,7 @@ function viewBrands() {
 
 // ---------- Tela: Início ----------
 function viewHome() {
-  setHeader('Início');
+  setHeader('Visão geral', { sub: 'Bem-vinda de volta! Veja o resumo da sua loja.' });
   const ps = productsOf();
   const pids = new Set(ps.map((p) => p.id));
   const vs = S.variants.filter((v) => pids.has(v.productId));
@@ -334,42 +380,48 @@ function viewHome() {
   const toReceive = debtors.reduce((a, c) => a + debtOf(c.id), 0);
 
   app.innerHTML = `${typeof planoAviso === 'function' ? planoAviso() : ''}
-    <button class="hero-scan sell" id="heroScan">
-      <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M2 4h2v16H2zM5 4h1v16H5zM8 4h2v16H8zM11 4h1v16h-1zM14 4h1v16h-1zM16 4h2v16h-2zM19 4h1v16h-1zM21 4h1v16h-1z"/></svg>
-      <div><strong>Vender peça</strong><small>Bipe o código de barras da etiqueta para registrar a venda</small></div>
-    </button>
-    <button class="btn sell block quick-sale" id="heroQuick">⚡ Venda rápida <small>sem bipar: só o valor, confere a peça depois</small></button>
-    ${pendentes().length ? `<div class="section-title">⚡ Vendas rápidas para conferir (${pendentes().length})</div>
-      <p class="small muted" style="margin:-4px 4px 8px">Toque e diga qual peça foi: o estoque é atualizado.</p>
-      <div class="list">${pendentes().slice(0, 6).map((m) => `<button class="list-item" data-pend="${m.id}"><div class="thumb">⚡</div>
-        <div class="grow"><div class="ellipsis"><b>${esc(m.snap.name)}</b></div><div class="small muted">${[m.snap.color, m.snap.size && 'Tam. ' + m.snap.size].filter(Boolean).map(esc).join(' · ')}${m.snap.color || m.snap.size ? ' · ' : ''}${fmtDate(m.date)}</div></div>
-        <span class="small"><b>${money(m.qty * m.unitPrice)}</b></span></button>`).join('')}</div>` : ''}
-    ${condAbertas().length ? `<div class="section-title">🧺 Consignados em aberto (${condAbertas().length})</div>
-      <p class="small muted" style="margin:-4px 4px 8px">Peças na casa da cliente. Quando ela voltar, toque e marque o que comprou e o que devolveu.</p>
-      <div class="list">${condAbertas().map(condRowHTML).join('')}</div>` : ''}
-    <button class="hero-scan in" id="heroIn">
-      <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
-      <div><strong>Entrada de mercadoria</strong><small>Chegou peça do fornecedor? Bipe uma por uma para somar no estoque</small></div>
-    </button>
-    <div class="kpis">
-      <div class="kpi ok"><b>${soldPieces}</b><span>Peças vendidas hoje</span></div>
-      <div class="kpi ok"><b>${money(soldValue)}</b><span>Vendido hoje</span></div>
-      <div class="kpi"><b>${pieces}</b><span>Peças em estoque (${ps.length} produto${ps.length === 1 ? '' : 's'})</span></div>
-      <div class="kpi"><b>${money(value)}</b><span>Valor do estoque (venda)</span></div>
-      <div class="kpi bad"><b>${zero.length}</b><span>Variações esgotadas</span></div>
-      <div class="kpi warn"><b>${low.length}</b><span>Com estoque baixo</span></div>
-      <a class="kpi ${debtors.some((c) => salesOf(c.id).some(isOverdue)) ? 'bad' : 'warn'}" href="#/clientes" style="text-decoration:none;color:inherit"><b>${money(toReceive)}</b><span>Fiado a receber (${debtors.length} cliente${debtors.length === 1 ? '' : 's'})</span></a>
-      <a class="kpi" href="#/clientes" style="text-decoration:none;color:inherit"><b>${customersOf().length}</b><span>Clientes cadastradas</span></a>
+    <div class="acts">
+      <button class="act main" id="heroScan"><span class="act-ico">${ic('scan')}</span><div><strong>Vender peça</strong><small>Bipe o código de barras</small></div><span class="act-go">${ic('arrow')}</span></button>
+      <button class="act" id="heroQuick"><span class="act-ico">${ic('zap')}</span><div><strong>Venda rápida</strong><small>Registre pelo valor</small></div><span class="act-go">${ic('arrow')}</span></button>
+      <button class="act" id="heroIn"><span class="act-ico">${ic('packagePlus')}</span><div><strong>Entrada de mercadoria</strong><small>Atualize seu estoque</small></div><span class="act-go">${ic('arrow')}</span></button>
     </div>
-    ${debtors.length ? `<div class="section-title">Quem está devendo</div><div class="list">${debtors.slice(0, 5).map((c) => `
+    ${pendentes().length ? `<section class="panel"><div class="panel-head"><h3>Vendas rápidas para conferir (${pendentes().length})</h3></div>
+      <p class="small muted" style="margin:-6px 0 10px">Toque e diga qual peça foi: o estoque é atualizado.</p>
+      <div class="list flat">${pendentes().slice(0, 6).map((m) => `<button class="list-item" data-pend="${m.id}"><div class="thumb">${ic('zap')}</div>
+        <div class="grow"><div class="ellipsis"><b>${esc(m.snap.name)}</b></div><div class="small muted">${[m.snap.color, m.snap.size && 'Tam. ' + m.snap.size].filter(Boolean).map(esc).join(' · ')}${m.snap.color || m.snap.size ? ' · ' : ''}${fmtDate(m.date)}</div></div>
+        <span class="small"><b>${money(m.qty * m.unitPrice)}</b></span></button>`).join('')}</div></section>` : ''}
+    ${condAbertas().length ? `<section class="panel"><div class="panel-head"><h3>Consignados em aberto (${condAbertas().length})</h3></div>
+      <p class="small muted" style="margin:-6px 0 10px">Peças na casa da cliente. Quando ela voltar, toque e marque o que comprou e o que devolveu.</p>
+      <div class="list flat">${condAbertas().map(condRowHTML).join('')}</div></section>` : ''}
+    <section class="panel">
+      <div class="panel-head"><h3>Resumo da loja</h3><span class="pill-soft">Hoje</span></div>
+      <div class="stats">
+        <div class="stat"><span class="st-ico">${ic('bag')}</span><div><span>Peças vendidas hoje</span><b>${soldPieces}</b></div></div>
+        <div class="stat"><span class="st-ico">${ic('wallet')}</span><div><span>Vendido hoje</span><b>${money(soldValue)}</b></div></div>
+        <a class="stat" href="#/produtos"><span class="st-ico">${ic('package')}</span><div><span>Peças em estoque</span><b>${pieces}</b></div></a>
+        <div class="stat"><span class="st-ico">${ic('coins')}</span><div><span>Valor do estoque</span><b>${money(value)}</b></div></div>
+        <a class="stat" href="#/produtos"><span class="st-ico">${ic('packageX')}</span><div><span>Variações esgotadas</span><b>${zero.length}</b></div></a>
+        <a class="stat" href="#/produtos"><span class="st-ico">${ic('alert')}</span><div><span>Estoque baixo</span><b>${low.length}</b></div></a>
+        <a class="stat" href="#/clientes"><span class="st-ico">${ic('clock')}</span><div><span>Fiado a receber${debtors.some((c) => salesOf(c.id).some(isOverdue)) ? ' · tem vencido' : ''}</span><b>${money(toReceive)}</b></div></a>
+        <a class="stat" href="#/clientes"><span class="st-ico">${ic('users')}</span><div><span>Clientes cadastradas</span><b>${customersOf().length}</b></div></a>
+      </div>
+    </section>
+    ${debtors.length ? `<section class="panel"><div class="panel-head"><h3>Quem está devendo</h3><a class="link-go" href="#/clientes">Ver clientes ${ic('arrow')}</a></div><div class="list flat">${debtors.slice(0, 5).map((c) => `
       <a class="list-item" href="#/cliente/${c.id}"><div class="thumb">${esc(initials(c.name))}</div>
         <div class="grow"><strong>${esc(c.name)}</strong><div class="small muted">${salesOf(c.id).some(isOverdue) ? 'pagamento vencido' : 'a vencer'}</div></div>
-        <span class="badge ${salesOf(c.id).some(isOverdue) ? 'bad' : 'warn'}">${money(debtOf(c.id))}</span></a>`).join('')}</div>` : ''}
-    <div class="section-title">Atenção ao estoque</div>
-    ${alerts.length ? `<div class="list">${alerts.map(alertRow).join('')}</div>` : `<div class="card muted small">Tudo certo! Nenhuma peça esgotada ou com estoque baixo.</div>`}
-    <div class="section-title">Ações rápidas</div>
-    <div class="btn-row"><a class="btn secondary" href="#/form/novo">+ Novo produto</a><a class="btn secondary" href="#/produtos">Ver estoque</a></div>
-    <div class="btn-row" style="margin-top:8px"><a class="btn secondary" href="#/vendas">Vendas</a><a class="btn secondary" href="#/mais">Mais opções</a></div>`;
+        <span class="badge ${salesOf(c.id).some(isOverdue) ? 'bad' : 'warn'}">${money(debtOf(c.id))}</span></a>`).join('')}</div></section>` : ''}
+    <div class="two-col">
+      <section class="panel">
+        <div class="panel-head"><h3>Atenção ao estoque</h3><a class="link-go" href="#/produtos">Ver estoque ${ic('arrow')}</a></div>
+        ${alerts.length ? `<div class="list flat">${alerts.map(alertRow).join('')}</div>` : `<div class="okline"><span class="st-ico">${ic('check')}</span><div><b>Tudo certo por aqui!</b><span>Nenhuma peça esgotada ou com estoque baixo.</span></div></div>`}
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h3>Movimentar estoque</h3></div>
+        <div class="okline"><span class="st-ico">${ic('packagePlus')}</span><div><span>Registre os produtos recebidos e cadastre peças novas.</span></div></div>
+        <div class="row-btns"><button class="btn" id="heroIn2">Registrar entrada</button><a class="btn ghost" href="#/form/novo">Novo produto</a></div>
+      </section>
+    </div>`;
+  $('#heroIn2').onclick = () => openScanner({ mode: 'in' });
   $('#heroScan').onclick = () => openScanner({ mode: 'sell' });
   $('#heroIn').onclick = () => openScanner({ mode: 'in' });
   $('#heroQuick').onclick = () => quickSaleSheet();
@@ -597,12 +649,14 @@ function showStockSheet(v, type) {
 }
 
 // ---------- Tela: Cadastro / edição de produto ----------
+let mudou = null;
+const p0name = (id) => { const x = getProduct(id); return x ? esc(x.name) : ''; };
 function viewForm(id) {
   const editing = id && id !== 'novo' && !id.startsWith('code:') ? getProduct(id) : null;
   const presetCode = id && id.startsWith('code:') ? id.slice(5) : '';
-  setHeader(editing ? 'Editar produto' : 'Novo produto', { back: true });
+  setHeader(editing ? 'Editar produto' : 'Cadastrar produto', { back: true, sub: `Produtos / ${editing ? p0name(id) : 'Novo cadastro'}` });
   const p = editing || { name: '', ref: '', category: '', maker: '', supplier: '', collection: '', fabric: '', cost: '', price: '', description: '', photo: '', tags: [], audio: '' };
-  let vars = editing ? variantsOf(editing.id).map((v) => ({ ...v })) : [{ id: uid(), color: '', size: '', barcode: presetCode, qty: 1, min: 1, _new: true }];
+  let vars = editing ? variantsOf(editing.id).map((v) => ({ ...v })) : [];
   let photos = [...photosOf(p)];
   const dr = pendingDraft && pendingDraft.kind === 'form' && (pendingDraft.id || 'novo') === (id || 'novo') ? pendingDraft : null;
   pendingDraft = null;
@@ -611,125 +665,169 @@ function viewForm(id) {
   const suppliers = [...new Set(productsOf().map((x) => x.supplier).filter(Boolean))];
   const makers = [...new Set(productsOf().map((x) => x.maker).filter(Boolean))];
 
+  const tags = new Set(dr && dr.tags ? dr.tags : (p.tags || []));
+  const fgroups = featGroups(tags);
+  // Cores e tamanhos escolhidos vêm das variações que já existem
+  const uniq = (arr) => arr.filter((x, i) => arr.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i);
+  let selC = uniq(vars.map((v) => v.color || ''));
+  let selS = uniq(vars.map((v) => v.size || ''));
+  if (selC.length === 1 && selC[0] === '') selC = [];
+  if (selS.length === 1 && selS[0] === '') selS = [];
+  const cache = new Map(vars.map((v) => [`${(v.color || '').toLowerCase()}|${(v.size || '').toLowerCase()}`, v]));
+  let minDefault = vars.length ? (vars[0].min ?? 1) : 1;
+  const colorList = () => uniq([...Object.keys(COLORS).map((c) => c[0].toUpperCase() + c.slice(1)), ...selC]);
+  const sizeList = () => uniq([...SIZES, ...selS]);
+
   app.innerHTML = `
-    <form id="pform">
+    <form id="pform" class="pform">
       <datalist id="dl-cat">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
       <datalist id="dl-sup">${suppliers.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
       <datalist id="dl-mak">${makers.map((c) => `<option value="${esc(c)}">`).join('')}</datalist>
-      <datalist id="dl-size">${SIZES.map((c) => `<option value="${c}">`).join('')}</datalist>
-      <datalist id="dl-color">${Object.keys(COLORS).map((c) => `<option value="${c[0].toUpperCase() + c.slice(1)}">`).join('')}</datalist>
-      <div class="card">
-        <span class="flabel">Fotos <small class="muted">(até ${MAX_FOTOS}; a primeira é a capa)</small></span>
+
+      <section class="fstep">
+        <h2><span class="n">01</span> — Fotos do produto</h2>
+        <p class="hint">Adicione até ${MAX_FOTOS} fotos para identificar melhor a peça. A primeira é a principal.</p>
         <div id="fPhotos"></div>
-      </div>
-      <div class="card">
+      </section>
+
+      <section class="fstep">
+        <h2><span class="n">02</span> — Informações do produto</h2>
         <label class="field"><span>Nome do produto *</span><input name="name" required value="${esc(p.name)}" placeholder="Ex.: Camisa de linho manga longa"></label>
         <div class="two">
-          <label class="field"><span>Referência / modelo</span><input name="ref" value="${esc(p.ref)}" placeholder="Ex.: CL-204"></label>
-          <label class="field"><span>Categoria</span><input name="category" list="dl-cat" value="${esc(p.category)}"></label>
+          <label class="field"><span>Referência / SKU</span><input name="ref" value="${esc(p.ref)}" placeholder="Ex.: CL-204"></label>
+          <label class="field"><span>Marca</span><input name="maker" list="dl-mak" value="${esc(p.maker)}" placeholder="Ex.: marca da peça"></label>
         </div>
         <div class="two">
-          <label class="field"><span>Marca</span><input name="maker" list="dl-mak" value="${esc(p.maker)}" placeholder="Ex.: Farm, marca própria"></label>
-          <label class="field"><span>Fornecedor</span><input name="supplier" list="dl-sup" value="${esc(p.supplier)}"></label>
+          <label class="field"><span>Categoria</span><input name="category" list="dl-cat" value="${esc(p.category)}" placeholder="Ex.: Blusa"></label>
+          <label class="field"><span>Fornecedor</span><input name="supplier" list="dl-sup" value="${esc(p.supplier)}" placeholder="Opcional"></label>
         </div>
         <div class="two">
           <label class="field"><span>Coleção</span><input name="collection" value="${esc(p.collection)}" placeholder="Ex.: Verão 2027"></label>
           <label class="field"><span>Tecido / composição</span><input name="fabric" value="${esc(p.fabric)}" placeholder="Ex.: 100% linho"></label>
         </div>
         <div class="two">
-          <label class="field"><span>Preço de custo (R$)</span><input name="cost" inputmode="decimal" value="${p.cost ? String(p.cost).replace('.', ',') : ''}"></label>
-          <label class="field"><span>Preço de venda (R$) *</span><input name="price" required inputmode="decimal" value="${p.price ? String(p.price).replace('.', ',') : ''}"></label>
+          <label class="field"><span>Preço de venda *</span><div class="money"><b>R$</b><input name="price" required inputmode="decimal" placeholder="0,00" value="${p.price ? String(p.price).replace('.', ',') : ''}"></div></label>
+          <label class="field"><span>Preço de custo</span><div class="money"><b>R$</b><input name="cost" inputmode="decimal" placeholder="0,00" value="${p.cost ? String(p.cost).replace('.', ',') : ''}"></div></label>
         </div>
-      </div>
-      <div class="section-title">Detalhes da peça</div>
-      <div class="card" id="detBox">
-        ${detailsHTML({ withType: false, tags: p.tags || [], description: p.description, audio: p.audio || '' })}
-      </div>
+      </section>
 
-      <div class="section-title">Variações (cor, tamanho, código de barras e quantidade)</div>
-      <p class="small muted" style="margin:0 4px 10px">Cada combinação de cor + tamanho costuma ter seu próprio código de barras do fornecedor. Use o botão ▍▍ para ler o código com a câmera.</p>
-      <div id="vlist"></div>
-      <div class="btn-row">
-        <button type="button" class="btn secondary" id="addVar">+ Variação</button>
-        <button type="button" class="btn secondary" id="genGrid">Gerar grade</button>
+      <section class="fstep">
+        <h2><span class="n">03</span> — Cores, tamanhos e quantidades</h2>
+        <p class="hint">Toque nas cores e nos tamanhos que essa peça tem. Depois diga quantas peças há de cada.</p>
+        <div class="sub">Cores</div>
+        <div class="chips wrap" id="fColors"></div>
+        <div class="sub">Tamanhos</div>
+        <div class="chips wrap" id="fSizes"></div>
+        <div class="sub" style="margin-top:14px">Quantidade de cada cor e tamanho</div>
+        <div class="qgrid" id="qgrid"></div>
+        <div class="qtotal"><span>Total de peças</span><b id="qtot">0</b></div>
+        <label class="field" style="margin-top:14px"><span>Avisar “estoque baixo” quando tiver até</span><div class="money unit"><input id="fMin" type="number" min="0" inputmode="numeric" value="${minDefault}"><b>peça(s)</b></div></label>
+      </section>
+
+      <section class="fstep">
+        <h2><span class="n">04</span> — Código de identificação</h2>
+        <p class="hint">Cada cor + tamanho costuma ter o seu código de barras do fornecedor. Bipe com a câmera ou digite.</p>
+        <div id="fCodes"></div>
+      </section>
+
+      <section class="fstep">
+        <h2><span class="n">05</span> — Características da peça</h2>
+        <p class="hint">Toque nos grupos para abrir as opções. Pode marcar várias: isso ajuda a achar a peça na busca.</p>
+        <div id="fFeat">${featAccHTML(fgroups)}</div>
+        <div id="detBox" style="margin-top:16px">${detailsHTML({ withType: false, withTags: false, description: p.description, audio: p.audio || '' })}</div>
+      </section>
+
+      <div class="savebar">
+        <button type="button" class="btn ghost" id="fCancel">Cancelar</button>
+        <button class="btn big" id="fSave">${editing ? 'Salvar alterações' : 'Salvar produto'}</button>
       </div>
-      <button class="btn ok big block" style="margin-top:18px">✔ ${editing ? 'Salvar alterações' : 'Cadastrar produto'}</button>
     </form>`;
 
-  const drawVars = () => {
-    $('#vlist').innerHTML = vars.map((v, i) => `
-      <div class="var-edit" data-i="${i}">
-        <div class="row between" style="margin-bottom:6px"><strong class="small">${swatch(v.color)}Variação ${i + 1}</strong>
-          <button type="button" class="btn ghost" style="padding:4px 10px" data-rm="${i}">Remover</button></div>
-        <div class="vgrid">
-          <label><span>Cor</span><input data-k="color" list="dl-color" value="${esc(v.color)}"></label>
-          <label><span>Tamanho</span><input data-k="size" list="dl-size" value="${esc(v.size)}"></label>
-          <label style="grid-column:1/-1"><span>Código de barras</span>
-            <div class="input-with-btn"><input data-k="barcode" inputmode="numeric" value="${esc(v.barcode)}" placeholder="Leia ou digite">
-            <button type="button" class="btn secondary" data-scan="${i}" aria-label="Ler código">▍▍</button></div></label>
-          <label><span>${v._new ? 'Quantidade inicial' : 'Quantidade em estoque'}</span><input data-k="qty" type="number" min="0" inputmode="numeric" value="${v.qty}"></label>
-          <label><span>Alerta de estoque baixo</span><input data-k="min" type="number" min="0" inputmode="numeric" value="${v.min ?? 1}"></label>
-        </div>
-      </div>`).join('') || '<div class="card muted small">Nenhuma variação. Adicione pelo menos uma.</div>';
-    $$('#vlist [data-k]').forEach((inp) => inp.oninput = () => {
-      const i = +inp.closest('[data-i]').dataset.i; const k = inp.dataset.k;
-      vars[i][k] = k === 'qty' || k === 'min' ? int(inp.value) : inp.value;
-      if (k === 'color') inp.closest('.var-edit').querySelector('.swatch').style.background = colorHex(inp.value);
+  const keyOf = (c, sz) => `${(c || '').toLowerCase()}|${(sz || '').toLowerCase()}`;
+  const sync = () => {
+    const cs = selC.length ? selC : ['']; const ss = selS.length ? selS : [''];
+    const order = sizeList();
+    const ssSorted = [...ss].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    const next = [];
+    for (const c of cs) for (const sz of ssSorted) {
+      const k = keyOf(c, sz);
+      let v = cache.get(k);
+      if (!v) { v = { id: uid(), color: c, size: sz, barcode: '', qty: 0, min: minDefault, _new: true }; cache.set(k, v); }
+      next.push(v);
+    }
+    vars = next;
+    if (presetCode && vars.length && !vars.some((v) => normCode(v.barcode) === normCode(presetCode))) vars[0].barcode = presetCode;
+  };
+  const lose = (pred) => vars.filter((v) => pred(v) && !v._new && v.qty > 0).reduce((a, v) => a + v.qty, 0);
+  const drawChips = () => {
+    $('#fColors').innerHTML = colorList().map((c) => `<button type="button" class="chip ${selC.some((x) => x.toLowerCase() === c.toLowerCase()) ? 'active' : ''}" data-c="${esc(c)}">${c ? swatch(c) : ''}${esc(c || 'Sem cor')}</button>`).join('') + '<button type="button" class="chip outro" id="fNewC">＋ Outra cor</button>';
+    $('#fSizes').innerHTML = sizeList().map((sz) => `<button type="button" class="chip ${selS.some((x) => x.toLowerCase() === sz.toLowerCase()) ? 'active' : ''}" data-s="${esc(sz)}">${esc(sz || 'Sem tamanho')}</button>`).join('') + '<button type="button" class="chip outro" id="fNewS">＋ Outro</button>';
+    $$('#fColors [data-c]').forEach((b) => b.onclick = () => {
+      const c = b.dataset.c; const on = selC.some((x) => x.toLowerCase() === c.toLowerCase());
+      if (on) {
+        const n = lose((v) => (v.color || '').toLowerCase() === c.toLowerCase());
+        if (n && !confirm(`A cor ${c} tem ${n} peça(s) em estoque. Tirar essa cor do produto?`)) return;
+        selC = selC.filter((x) => x.toLowerCase() !== c.toLowerCase());
+      } else selC.push(c);
+      drawAllVars();
     });
-    $$('#vlist [data-rm]').forEach((b) => b.onclick = () => { vars.splice(+b.dataset.rm, 1); drawVars(); });
-    $$('#vlist [data-scan]').forEach((b) => b.onclick = () => {
-      const i = +b.dataset.scan;
-      openScanner({ mode: 'field', onCode: (code) => { vars[i].barcode = code; drawVars(); } });
+    $$('#fSizes [data-s]').forEach((b) => b.onclick = () => {
+      const sz = b.dataset.s; const on = selS.some((x) => x.toLowerCase() === sz.toLowerCase());
+      if (on) {
+        const n = lose((v) => (v.size || '').toLowerCase() === sz.toLowerCase());
+        if (n && !confirm(`O tamanho ${sz} tem ${n} peça(s) em estoque. Tirar esse tamanho do produto?`)) return;
+        selS = selS.filter((x) => x.toLowerCase() !== sz.toLowerCase());
+      } else selS.push(sz);
+      drawAllVars();
+    });
+    $('#fNewC').onclick = () => { const c = (prompt('Nome da cor') || '').trim(); if (c && !selC.some((x) => x.toLowerCase() === c.toLowerCase())) { selC.push(c); drawAllVars(); } };
+    $('#fNewS').onclick = () => { const sz = (prompt('Tamanho (ex.: 52, XXG, 10 anos)') || '').trim(); if (sz && !selS.some((x) => x.toLowerCase() === sz.toLowerCase())) { selS.push(sz); drawAllVars(); } };
+  };
+  const drawGrid = () => {
+    const cs = selC.length ? selC : ['']; const ss = [...new Set(vars.map((v) => v.size))];
+    const cell = (v) => `<span class="qstep"><button type="button" data-qd="-1" data-id="${v.id}" aria-label="Menos">−</button><input data-qi="${v.id}" type="number" min="0" inputmode="numeric" value="${v.qty}"><button type="button" data-qd="1" data-id="${v.id}" aria-label="Mais">+</button></span>`;
+    $('#qgrid').innerHTML = !selC.length && !selS.length
+      ? `<div class="qempty">Escolha pelo menos uma cor ou um tamanho acima.</div>`
+      : `<table><tr><th>Cor / tamanho</th>${ss.map((sz) => `<th>${esc(sz || '—')}</th>`).join('')}</tr>
+        ${cs.map((c) => `<tr><td><span class="cname">${c ? swatch(c) : ''}${esc(c || 'Sem cor')}</span></td>${ss.map((sz) => { const v = vars.find((x) => keyOf(x.color, x.size) === keyOf(c, sz)); return `<td>${v ? cell(v) : ''}</td>`; }).join('')}</tr>`).join('')}</table>`;
+    const tot = () => { $('#qtot').textContent = vars.reduce((a, v) => a + int(v.qty), 0); };
+    $$('#qgrid [data-qd]').forEach((b) => b.onclick = () => { const v = vars.find((x) => x.id === b.dataset.id); v.qty = Math.max(0, int(v.qty) + +b.dataset.qd); $(`[data-qi="${v.id}"]`).value = v.qty; tot(); });
+    $$('#qgrid [data-qi]').forEach((i) => i.oninput = () => { const v = vars.find((x) => x.id === i.dataset.qi); v.qty = Math.max(0, int(i.value)); tot(); });
+    tot();
+  };
+  const drawCodes = () => {
+    $('#fCodes').innerHTML = vars.length ? vars.map((v) => `<div class="code-row">
+        <span class="code-lbl">${v.color ? swatch(v.color) : ''}${esc([v.color, v.size].filter(Boolean).join(' · ') || 'Peça')}</span>
+        <div class="code-in"><input data-code="${v.id}" inputmode="numeric" value="${esc(v.barcode || '')}" placeholder="Digite o código">
+        <button type="button" class="btn secondary" data-scanc="${v.id}" aria-label="Ler com a câmera">${ic('scan')}</button></div></div>`).join('')
+      : '<div class="qempty">Escolha as cores e os tamanhos no passo 03 para colocar os códigos.</div>';
+    $$('#fCodes [data-code]').forEach((i) => i.oninput = () => { vars.find((x) => x.id === i.dataset.code).barcode = i.value; });
+    $$('#fCodes [data-scanc]').forEach((b) => b.onclick = () => {
+      const v = vars.find((x) => x.id === b.dataset.scanc);
+      openScanner({ mode: 'field', onCode: (code) => { v.barcode = code; drawCodes(); if (mudou) mudou(); } });
     });
   };
-  drawVars();
+  const drawAllVars = () => { sync(); drawChips(); drawGrid(); drawCodes(); if (mudou) mudou(); };
+  sync(); drawChips(); drawGrid(); drawCodes();
+  $('#fMin').oninput = () => { minDefault = int($('#fMin').value); cache.forEach((v) => { v.min = minDefault; }); };
+  $('#fCancel').onclick = () => (history.length > 1 ? history.back() : (location.hash = '#/produtos'));
 
-  $('#addVar').onclick = () => {
-    const last = vars[vars.length - 1];
-    vars.push({ id: uid(), color: last ? last.color : '', size: '', barcode: '', qty: 0, min: last ? last.min : 1, _new: true });
-    drawVars();
-  };
-  $('#genGrid').onclick = () => openSheet(`
-    <h3>Gerar grade de variações</h3>
-    <p class="small muted">Cria todas as combinações de cor × tamanho de uma vez. Depois é só ler o código de barras de cada uma.</p>
-    <label class="field"><span>Cores (separe por vírgula)</span><input id="gc" placeholder="Preto, Branco, Rosa"></label>
-    <label class="field"><span>Tamanhos (separe por vírgula)</span><input id="gs" value="PP, P, M, G, GG" placeholder="PP, P, M, G, GG"></label>
-    <div class="two"><label class="field"><span>Qtd. inicial de cada</span><input id="gq" type="number" value="0" min="0"></label>
-    <label class="field"><span>Alerta estoque baixo</span><input id="gm" type="number" value="1" min="0"></label></div>
-    <button class="btn block" id="gok">Gerar</button>`, (sh) => {
-    $('#gok', sh).onclick = () => {
-      const cs = $('#gc', sh).value.split(',').map((s) => s.trim()).filter(Boolean);
-      const ss = $('#gs', sh).value.split(',').map((s) => s.trim()).filter(Boolean);
-      if (!cs.length && !ss.length) return toast('Informe cores e/ou tamanhos.');
-      vars = vars.filter((v) => v.color || v.size || v.barcode);
-      for (const c of cs.length ? cs : ['']) for (const s of ss.length ? ss : ['']) {
-        if (vars.some((v) => v.color.toLowerCase() === c.toLowerCase() && v.size.toLowerCase() === s.toLowerCase())) continue;
-        vars.push({ id: uid(), color: c, size: s, barcode: '', qty: int($('#gq', sh).value), min: int($('#gm', sh).value), _new: true });
-      }
-      closeSheet(); drawVars();
-    };
-  });
-
-  const det = bindDetails($('#detBox'), { tags: p.tags || [], audio: p.audio || '' });
+  const det = bindDetails($('#detBox'), { audio: p.audio || '' });
   const pf = $('#pform');
   const CAMPOS = ['name', 'ref', 'category', 'maker', 'supplier', 'collection', 'fabric', 'cost', 'price'];
   let mexeu = !!dr;
-  const guardar = () => {
+  var guardar = () => {
     if (!mexeu) return;
     const fields = {}; CAMPOS.forEach((k) => { fields[k] = pf[k].value; });
-    draftSave({ kind: 'form', id: id || 'novo', fields, vars, photos, tags: [...det.tags], desc: $('[data-desc]', pf).value });
+    draftSave({ kind: 'form', id: id || 'novo', fields, vars, photos, tags: [...tags], desc: $('[data-desc]', pf).value });
   };
-  const mudou = () => { mexeu = true; formSujo = true; setTimeout(guardar, 0); };
+  mudou = () => { mexeu = true; formSujo = true; setTimeout(guardar, 0); };
   pf.addEventListener('input', mudou);
   pf.addEventListener('click', (e) => { if (e.target.closest('button,.chip')) mudou(); });
-  bindPhotoStrip($('#fPhotos'), photos, mudou);
+  bindPhotoStrip($('#fPhotos'), photos, mudou, true);
+  bindFeatAcc($('#fFeat'), fgroups, tags, mudou);
   if (dr) {
     CAMPOS.forEach((k) => { if (dr.fields && dr.fields[k] != null) pf[k].value = dr.fields[k]; });
-    (dr.tags || []).forEach((t) => {
-      if (det.tags.has(t)) return;
-      const b = $$('[data-tags] [data-val]', pf).find((x) => x.dataset.val === t);
-      if (b) b.click(); else { $('[data-newtag]', pf).value = t; $('[data-addtag]', pf).click(); }
-    });
     if (dr.desc) $('[data-desc]', pf).value = dr.desc;
     toast('Cadastro recuperado');
   }
@@ -737,7 +835,7 @@ function viewForm(id) {
   $('#pform').onsubmit = (e) => {
     e.preventDefault();
     const f = e.target;
-    if (!vars.length) return toast('Adicione pelo menos uma variação.');
+    if (!vars.length) return toast('Escolha pelo menos uma cor ou um tamanho (passo 03).');
     // Códigos de barras duplicados
     const codes = vars.map((v) => normCode(v.barcode)).filter(Boolean);
     const dupInForm = codes.find((c, i) => codes.indexOf(c) !== i);
@@ -749,7 +847,7 @@ function viewForm(id) {
     const data = {
       name: f.name.value.trim(), ref: f.ref.value.trim(), category: f.category.value.trim(), maker: f.maker.value.trim(),
       supplier: f.supplier.value.trim(), collection: f.collection.value.trim(), fabric: f.fabric.value.trim(),
-      cost: num(f.cost.value), price: num(f.price.value), description: det.description(), tags: [...det.tags], audio: det.audio, photos: photos.slice(0, MAX_FOTOS), photo: photos[0] || '', quick: false,
+      cost: num(f.cost.value), price: num(f.price.value), description: det.description(), tags: [...tags], audio: det.audio, photos: photos.slice(0, MAX_FOTOS), photo: photos[0] || '', quick: false,
       updatedAt: new Date().toISOString(),
     };
     let prod;
@@ -802,7 +900,7 @@ function resizeImage(file, max) {
 // ---------- Tela: Vendas / histórico ----------
 let salesFilter = { period: 'hoje', type: 'venda' };
 function viewSales() {
-  setHeader('Vendas e movimentações');
+  setHeader('Vendas', { sub: 'Vendas e movimentações' });
   const now = new Date();
   const start = {
     hoje: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
@@ -815,6 +913,7 @@ function viewSales() {
   const sales = ms.filter((m) => m.type === 'venda' && !m.reversed);
   const pcs = sales.reduce((a, m) => a + m.qty, 0);
   const total = sales.reduce((a, m) => a + m.qty * m.unitPrice, 0);
+  const nVendas = new Set(sales.map((m) => m.saleId || m.id)).size;
   // Mais vendidos
   const top = {};
   sales.forEach((m) => { const k = `${m.snap.name}|${m.snap.color}|${m.snap.size}`; top[k] = (top[k] || 0) + m.qty; });
@@ -822,14 +921,23 @@ function viewSales() {
   const label = { venda: 'Venda', entrada: 'Entrada', ajuste: 'Ajuste', estorno: 'Devolução', condicional: 'Saiu em consignado' };
 
   app.innerHTML = `
-    <div class="chips">${[['hoje', 'Hoje'], ['7d', '7 dias'], ['mes', 'Este mês'], ['tudo', 'Tudo']].map(([k, l]) => `<button class="chip ${salesFilter.period === k ? 'active' : ''}" data-p="${k}">${l}</button>`).join('')}</div>
-    <div class="chips">${[['venda', 'Vendas'], ['entrada', 'Entradas'], ['ajuste', 'Ajustes'], ['todas', 'Todas']].map(([k, l]) => `<button class="chip ${salesFilter.type === k ? 'active' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
-    <div class="kpis"><div class="kpi ok"><b>${pcs}</b><span>Peças vendidas</span></div><div class="kpi ok"><b>${money(total)}</b><span>Total vendido</span></div></div>
-    ${topList.length ? `<div class="section-title">Mais vendidos no período</div><div class="card small">${topList.map(([k, q]) => {
-      const [n, c, s] = k.split('|'); return `<div class="row between" style="padding:4px 0"><span>${esc(n)} — ${swatch(c)}${esc(c)} / ${esc(s)}</span><b>${q}</b></div>`;
-    }).join('')}</div>` : ''}
+    <div class="sfilters">
+      <div class="chips">${[['hoje', 'Hoje'], ['7d', '7 dias'], ['mes', 'Este mês'], ['tudo', 'Tudo']].map(([k, l]) => `<button class="chip ${salesFilter.period === k ? 'active' : ''}" data-p="${k}">${l}</button>`).join('')}</div>
+      <div class="chips">${[['venda', 'Vendas'], ['entrada', 'Entradas'], ['ajuste', 'Ajustes'], ['todas', 'Todas']].map(([k, l]) => `<button class="chip ${salesFilter.type === k ? 'active' : ''}" data-t="${k}">${l}</button>`).join('')}</div>
+    </div>
+    <section class="panel">
+      <div class="panel-head"><h3>Resumo do período</h3></div>
+      <div class="stats three">
+        <div class="stat"><span class="st-ico">${ic('bag')}</span><div><span>Peças vendidas</span><b>${pcs}</b></div></div>
+        <div class="stat"><span class="st-ico">${ic('wallet')}</span><div><span>Total vendido</span><b>${money(total)}</b></div></div>
+        <div class="stat"><span class="st-ico">${ic('ticket')}</span><div><span>Ticket médio</span><b>${money(nVendas ? total / nVendas : 0)}</b></div></div>
+      </div>
+    </section>
+    ${topList.length ? `<section class="panel"><div class="panel-head"><h3>Mais vendidos</h3></div><ol class="toplist">${topList.map(([k, q], i) => {
+      const [n, c, sz] = k.split('|'); return `<li><span class="rank">${i + 1}</span><span class="grow">${esc(n)} — ${swatch(c)}${esc(c)} / ${esc(sz)}</span><b>${q}</b></li>`;
+    }).join('')}</ol></section>` : ''}
     <div class="section-title">Movimentações</div>
-    ${ms.length ? `<div class="list">${ms.map((m) => `
+    ${ms.length ? `<div class="list flat movelist">${ms.map((m) => `
       <div class="list-item move ${m.reversed ? 'estornada' : ''}">
         <div class="grow">
           <div class="ellipsis"><strong>${esc(m.snap.name)}</strong></div>
@@ -1090,42 +1198,58 @@ function checkoutSheet(opts = {}) {
   let pay = opts.pay || 'pix';
   const cust = c.customerId ? getCustomer(c.customerId) : null;
   const dueDefault = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const nPcs = c.items.reduce((a, it) => a + it.qty, 0);
   openSheet(`
-    <h3>🛍 Sacola</h3>
-    <div class="list" style="margin-top:10px">${c.items.map((it, i) => {
-      if (it.quick) return `<div class="list-item"><div class="thumb">⚡</div>
-        <div class="grow"><div class="ellipsis"><b>${esc(it.name)}</b></div>
-          <div class="small muted">${it.color ? swatch(it.color) + esc(it.color) + ' · ' : ''}${it.size ? 'Tam. ' + esc(it.size) + ' · ' : ''}${it.qty} × ${money(it.price)} · <i>conferir depois</i></div></div>
-        <button class="btn ghost" style="padding:4px 10px" data-rm="${i}" aria-label="Tirar da sacola">✕</button></div>`;
-      const v = getVariant(it.variantId); const p = v && getProduct(v.productId);
-      if (!p) return '';
-      return `<div class="list-item">${thumbHTML(p)}
-        <div class="grow"><div class="ellipsis"><b>${esc(p.name)}</b></div>
-          <div class="small muted">${swatch(v.color)}${esc(v.color || '—')} · Tam. ${esc(v.size || '—')} · ${it.qty} × ${money(it.price)}</div></div>
-        <button class="btn ghost" style="padding:4px 10px" data-rm="${i}" aria-label="Tirar da sacola">✕</button></div>`;
-    }).join('')}</div>
-    <div class="btn-row" style="margin-top:8px"><button class="btn secondary" id="addMore">+ Bipar outra peça</button><button class="btn sell" id="addQuick">⚡ Sem etiqueta</button></div>
+    <div class="vhead"><h3>Finalizar venda</h3><span class="pill">${nPcs} peça${nPcs === 1 ? '' : 's'}</span></div>
+    <section class="vstep">
+      <h2><span class="n">01</span> — Peças na sacola</h2>
+      <div class="vitems">${c.items.map((it, i) => {
+        let thumb, name, info, max = 999;
+        if (it.quick) { thumb = `<div class="thumb">${ic('zap')}</div>`; name = `${esc(it.name)} <span class="pill warn">conferir depois</span>`; info = `${it.color ? swatch(it.color) + esc(it.color) + ' · ' : ''}${it.size ? 'Tam. ' + esc(it.size) : ''}`; }
+        else {
+          const v = getVariant(it.variantId); const p = v && getProduct(v.productId);
+          if (!p) return '';
+          thumb = thumbHTML(p); name = esc(p.name); info = `${swatch(v.color)}${esc(v.color || '—')} · Tam. ${esc(v.size || '—')}`; max = v.qty;
+        }
+        return `<div class="vitem">${thumb}
+          <div class="grow"><b class="ellipsis">${name}</b><small>${info}</small></div>
+          <span class="qstep"><button type="button" data-qq="${i}" data-d="-1" aria-label="Menos">−</button><span>${it.qty}</span><button type="button" data-qq="${i}" data-d="1" data-max="${max}" aria-label="Mais">+</button></span>
+          <b class="vprice">${money(it.qty * it.price)}</b>
+          <button type="button" class="vrm" data-rm="${i}" aria-label="Tirar da sacola">${ic('x')}</button></div>`;
+      }).join('')}</div>
+      <div class="two" style="margin-top:12px"><button class="btn secondary" id="addMore">${ic('scan')} Bipar outra peça</button><button class="btn secondary" id="addQuick">${ic('zap')} Peça sem etiqueta</button></div>
+    </section>
 
-    <div class="section-title">Cliente</div>
-    <div id="custBox">${cust ? `
-      <div class="card row" style="margin:0"><div class="thumb">${esc(initials(cust.name))}</div>
-        <div class="grow"><b>${esc(cust.name)}</b><div class="small muted">${esc(cust.phone || cust.email || 'sem contato')}</div></div>
-        <button class="btn ghost" style="padding:6px 10px" id="custClear">Trocar</button></div>` : `
-      <input id="custQ" type="search" placeholder="Buscar cliente pelo nome ou WhatsApp" autocomplete="off">
-      <div class="list" id="custRes" style="margin-top:6px" hidden></div>
-      <button class="btn ghost block" style="margin-top:6px" id="custNew">+ Cadastrar cliente nova</button>
-      <p class="small muted" style="margin:6px 2px 0">Opcional. Com cliente, a compra fica no histórico dela e dá para mandar o agradecimento no WhatsApp.</p>`}
-    </div>
+    <section class="vstep">
+      <h2><span class="n">02</span> — Cliente</h2>
+      <div id="custBox">${cust ? `
+        <div class="vcust"><div class="thumb round">${esc(initials(cust.name))}</div>
+          <div class="grow"><b>${esc(cust.name)}</b><div class="small muted">${esc(cust.phone || cust.email || 'sem contato')}</div></div>
+          <button class="btn ghost" style="padding:6px 12px" id="custClear">Trocar</button></div>` : `
+        <p class="hint">Opcional. Com cliente, a compra fica no histórico dela e dá para mandar o agradecimento no WhatsApp.</p>
+        <input id="custQ" type="search" placeholder="Buscar cliente pelo nome ou WhatsApp" autocomplete="off">
+        <div class="list" id="custRes" style="margin-top:6px" hidden></div>
+        <button class="btn ghost block" style="margin-top:8px" id="custNew">+ Cadastrar cliente nova</button>`}
+      </div>
+    </section>
 
-    <div class="section-title">Pagamento</div>
-    <div class="chips wrap" id="payChips">${Object.entries(PAY).map(([k, l]) => `<button type="button" class="chip big ${k === pay ? 'active' : ''}" data-pay="${k}">${l}</button>`).join('')}</div>
-    <div id="payExtra"></div>
-    ${cust && cust.credito > 0 ? `<label class="credit-row"><input type="checkbox" id="useCred" checked> Usar o crédito de <b>${money(cust.credito)}</b> que ${esc(firstName(cust.name))} tem na loja</label>` : ''}
-    <label class="field"><span>Desconto na compra (R$)</span><input id="disc" inputmode="decimal" placeholder="0,00"></label>
-    <div class="total-row"><span>Total</span><b id="tot"></b></div>
-    <button class="btn sell big block" id="confirmSale">Confirmar venda</button>
-    <button class="btn cond big block" style="margin-top:8px" id="condBtn">🧺 Levar em consignado (condicional)<small>a cliente leva para casa e decide depois: fica em espera, no nome dela</small></button>
-    <button class="btn danger block" style="margin-top:8px" id="clearCart">Esvaziar sacola</button>`, (sh) => {
+    <section class="vstep">
+      <h2><span class="n">03</span> — Pagamento</h2>
+      <div class="pays" id="payChips">${Object.entries(PAY).map(([k, l]) => `<button type="button" class="pay ${k === pay ? 'active' : ''}" data-pay="${k}">${ic({ pix: 'pix', credito: 'card', debito: 'card', dinheiro: 'cash', fiado: 'clock' }[k])}${k === 'fiado' ? 'Fiado' : l}</button>`).join('')}</div>
+      <div id="payExtra"></div>
+      ${cust && cust.credito > 0 ? `<label class="credit-row"><input type="checkbox" id="useCred" checked> Usar o crédito de <b>${money(cust.credito)}</b> que ${esc(firstName(cust.name))} tem na loja</label>` : ''}
+    </section>
+
+    <section class="vstep">
+      <h2><span class="n">04</span> — Resumo</h2>
+      <label class="field"><span>Desconto na compra</span><div class="money"><b>R$</b><input id="disc" inputmode="decimal" placeholder="0,00"></div></label>
+      <div class="vsum"><div><span>Subtotal</span><span>${money(cartSubtotal())}</span></div><div id="discRow" hidden><span>Desconto</span><span id="discV"></span></div>
+        <div class="t"><span>Total</span><b id="tot"></b></div></div>
+    </section>
+    <div class="vbar">
+      <button class="btn big block" id="confirmSale">Confirmar venda</button>
+      <div class="two"><button class="btn secondary" id="condBtn">${ic('bag')} Levar em consignado</button><button class="btn ghost" id="clearCart">Esvaziar sacola</button></div>
+    </div>`, (sh) => {
     const total = () => round2(Math.max(0, cartSubtotal() - num($('#disc', sh).value)));
     const vale = () => (cust && cust.credito > 0 && $('#useCred', sh) && $('#useCred', sh).checked ? round2(Math.min(cust.credito, total())) : 0);
     const drawPay = () => {
@@ -1140,12 +1264,15 @@ function checkoutSheet(opts = {}) {
           <label class="field"><span>Vencimento</span><input id="due" type="date" value="${dueDefault}"></label></div>
           <label class="field"><span>Entrada paga com</span><select id="entryMethod"><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option><option value="debito">Débito</option><option value="credito">Crédito</option></select></label>`;
         $('#entry', sh).oninput = upd;
+      } else if (pay === 'credito') {
+        box.innerHTML = `<label class="field" style="margin-top:14px"><span>Parcelas</span><select id="inst">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}×${i ? ' de ' + money(total() / (i + 1)) : ' (à vista)'}</option>`).join('')}</select></label>`;
       } else box.innerHTML = '';
       upd();
     };
     const upd = () => {
       const t = total();
       $('#tot', sh).textContent = money(t);
+      const dsc = round2(cartSubtotal() - t); $('#discRow', sh).hidden = !dsc; $('#discV', sh).textContent = '− ' + money(dsc);
       const tr = $('#troco', sh);
       if (tr) { const r = num($('#recv', sh).value); tr.textContent = r ? (r >= t ? `Troco: ${money(r - t)}` : `Faltam ${money(t - r)}`) : ''; }
       const vl = vale();
@@ -1155,6 +1282,11 @@ function checkoutSheet(opts = {}) {
       } else $('#confirmSale', sh).textContent = vl ? `Confirmar · ${money(t - vl)} + crédito ${money(vl)}` : `Confirmar venda · ${money(t)}`;
     };
     $$('[data-pay]', sh).forEach((b) => b.onclick = () => { pay = b.dataset.pay; drawPay(); });
+    $$('[data-qq]', sh).forEach((b) => b.onclick = () => {
+      const it = c.items[+b.dataset.qq]; const d = +b.dataset.d;
+      if (d > 0 && it.qty + 1 > +(b.dataset.max || 999)) return toast('Não tem mais peças dessa no estoque.');
+      it.qty = Math.max(1, it.qty + d); save(); drawCartBar(); checkoutSheet({ pay });
+    });
     $('#disc', sh).oninput = upd;
     if ($('#useCred', sh)) $('#useCred', sh).onchange = upd;
     $$('[data-rm]', sh).forEach((b) => b.onclick = () => { c.items.splice(+b.dataset.rm, 1); save(); drawCartBar(); checkoutSheet({ pay }); });
@@ -1221,6 +1353,7 @@ function checkoutSheet(opts = {}) {
         if (e > 0) sale.payments.push({ date: sale.date, amount: round2(e), method: $('#entryMethod', sh).value });
         sale.dueDate = $('#due', sh).value || null;
       } else if (sale.total - vl > 0) sale.payments.push({ date: sale.date, amount: round2(sale.total - vl), method: pay });
+      if (pay === 'credito' && $('#inst', sh)) sale.installments = int($('#inst', sh).value) || 1;
       S.sales.push(sale);
       c.items = []; c.customerId = null;
       save(); vibrate([40, 40, 40]); drawCartBar();
@@ -1653,13 +1786,62 @@ const FEATURE_GROUPS = [
 ];
 const normTxt = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+// Grupos completos de características (cadastro de produto, em sanfona com busca)
+const FEATURE_GROUPS_FULL = [
+  ['Fechamento', ['Botão', 'Zíper', 'Amarração', 'Elástico', 'Colchete', 'Velcro', 'Sem fechamento']],
+  ['Capuz', ['Com touca/capuz', 'Sem touca', 'Com gorro']],
+  ['Tecido', ['Malha', 'Algodão', 'Linho', 'Viscose', 'Sarja', 'Jeans', 'Crepe', 'Seda', 'Cetim', 'Tricô', 'Moletom', 'Couro', 'Tule', 'Renda']],
+  ['Estampa', ['Lisa', 'Estampada', 'Listrada', 'Xadrez', 'Floral', 'Poá', 'Animal print', 'Geométrica', 'Abstrata', 'Tie-dye', 'Bordada', 'Com brilho']],
+  ['Manga', ['Sem manga', 'Alça fina', 'Alça larga', 'Manga curta', 'Manga 3/4', 'Manga longa', 'Bufante', 'Princesa', 'Sino', 'Morcego']],
+  ['Gola e decote', ['Gola careca', 'Gola V', 'Gola alta', 'Gola polo', 'Gola camisa', 'Canoa', 'Quadrada', 'Coração', 'Tomara que caia', 'Ombro a ombro', 'Frente única']],
+  ['Modelagem', ['Justa', 'Slim', 'Reta', 'Solta', 'Oversized', 'Acinturada', 'Evasê', 'Wide leg', 'Flare', 'Pantalona', 'Cropped', 'Plus size']],
+  ['Comprimento', ['Cropped', 'Curto', 'Regular', 'Alongado', 'Midi', 'Longo', 'Maxi']],
+  ['Acabamento', ['Bordado', 'Renda', 'Babado', 'Franzido', 'Plissado', 'Pala', 'Aplicações', 'Recortes', 'Franjas', 'Com bolso', 'Com fenda']],
+  ['Forro e transparência', ['Forrado', 'Sem forro', 'Parcialmente forrado', 'Peluciado por dentro', 'Transparente', 'Sem transparência', 'Semitransparente']],
+  ['Estação', ['Verão', 'Outono', 'Inverno', 'Primavera', 'Meia-estação', 'Todas as estações']],
+];
+function featGroups(tags) {
+  const known = new Set(FEATURE_GROUPS_FULL.flatMap(([, l]) => l));
+  return [...FEATURE_GROUPS_FULL.map(([g, l]) => [g, [...l]]), ['Outras características', [...tags].filter((t) => !known.has(t))]];
+}
+function featAccHTML(groups) {
+  return groups.map(([g], gi) => `<div class="grp" data-g="${gi}">
+    <button type="button" class="grp-h"><div><b>${esc(g)}</b><small data-cnt></small></div>${ic('chev')}</button>
+    <div class="grp-sel" data-sel></div>
+    <div class="grp-b"><input type="search" data-q placeholder="Pesquisar opção…" autocomplete="off"><div class="grp-opts" data-opts></div>
+    <button type="button" class="grp-add" data-add>＋ Adicionar outra opção</button></div></div>`).join('');
+}
+function bindFeatAcc(root, groups, tags, onChange) {
+  $$('.grp', root).forEach((el) => {
+    const list = groups[+el.dataset.g][1];
+    const head = () => {
+      const sel = list.filter((o) => tags.has(o));
+      $('[data-cnt]', el).textContent = sel.length ? `${sel.length} selecionada${sel.length > 1 ? 's' : ''}` : 'Toque para escolher';
+      $('[data-sel]', el).innerHTML = sel.map((o) => `<span class="pill">${esc(o)}</span>`).join('');
+    };
+    const draw = () => {
+      const q = normTxt($('[data-q]', el).value);
+      $('[data-opts]', el).innerHTML = list.filter((o) => normTxt(o).includes(q)).map((o) => `<button type="button" class="grp-opt ${tags.has(o) ? 'on' : ''}" data-o="${esc(o)}"><span class="ck">${ic('tick')}</span>${esc(o)}</button>`).join('') || '<p class="small muted" style="margin:6px 2px">Nenhuma opção. Use “Adicionar outra opção”.</p>';
+      $$('[data-o]', el).forEach((b) => b.onclick = () => { const o = b.dataset.o; if (tags.has(o)) tags.delete(o); else tags.add(o); head(); draw(); onChange && onChange(); });
+    };
+    $('.grp-h', el).onclick = () => el.classList.toggle('open');
+    $('[data-q]', el).oninput = draw;
+    $('[data-add]', el).onclick = () => {
+      const o = (prompt(`Nova opção para "${groups[+el.dataset.g][0]}"`) || '').trim(); if (!o) return;
+      if (!list.includes(o)) list.push(o);
+      tags.add(o); head(); draw(); onChange && onChange();
+    };
+    head(); draw();
+  });
+}
+
 // HTML do bloco de detalhes. withType: mostra a escolha do tipo (no cadastro rápido).
-function detailsHTML({ type = '', tags = [], description = '', audio = '', withType = true } = {}) {
+function detailsHTML({ type = '', tags = [], description = '', audio = '', withType = true, withTags = true } = {}) {
   const extra = tags.filter((t) => !FEATURE_GROUPS.some(([, l]) => l.includes(t)));
   return `
     ${withType ? `<label class="field"><span>Tipo de peça</span>
       <div class="chips wrap" data-type>${PIECE_TYPES.map((t) => `<button type="button" class="chip ${t === type ? 'active' : ''}" data-val="${esc(t)}">${esc(t)}</button>`).join('')}</div></label>` : ''}
-    <div class="field"><span class="flabel">Características <small class="muted">(toque em quantas quiser)</small></span>
+    ${withTags ? `    <div class="field"><span class="flabel">Características <small class="muted">(toque em quantas quiser)</small></span>
       ${FEATURE_GROUPS.map(([g, list]) => `<div class="fgroup"><small>${g}</small>
         <div class="chips wrap" data-tags>${list.map((t) => `<button type="button" class="chip ${tags.includes(t) ? 'active' : ''}" data-val="${esc(t)}">${esc(t)}</button>`).join('')}
           <button type="button" class="chip outro" data-outro>+ Outro</button></div>
@@ -1667,7 +1849,7 @@ function detailsHTML({ type = '', tags = [], description = '', audio = '', withT
       <div class="fgroup"><small>Outras</small>
         <div class="chips wrap" data-tags data-extra>${extra.map((t) => `<button type="button" class="chip active" data-val="${esc(t)}">${esc(t)}</button>`).join('')}</div>
         <div class="input-with-btn"><input data-newtag placeholder="Outra característica (ex.: Com cinto)"><button type="button" class="btn secondary" data-addtag>+</button></div></div>
-    </div>
+    </div>` : ''}
     <label class="field"><span>Descrição</span>
       <textarea data-desc rows="2" placeholder="Fale ou escreva detalhes da peça">${esc(description)}</textarea></label>
     <div class="voice">
@@ -1717,8 +1899,8 @@ function bindDetails(root, init = {}) {
     b.type = 'button'; b.className = 'chip active'; b.dataset.val = t; b.textContent = t;
     bindTag(b); $('[data-extra]', root).appendChild(b);
   };
-  $('[data-addtag]', root).onclick = addTag;
-  $('[data-newtag]', root).onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } };
+  if ($('[data-addtag]', root)) $('[data-addtag]', root).onclick = addTag;
+  if ($('[data-newtag]', root)) $('[data-newtag]', root).onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } };
   const bindAudioRm = () => { const rm = $('[data-audio-rm]', root); if (rm) rm.onclick = () => { st.audio = ''; $('[data-audio-box]', root).hidden = true; $('[data-audio-box]', root).innerHTML = ''; }; };
   bindAudioRm();
   setupVoice(root, desc, st, bindAudioRm);
@@ -2131,20 +2313,28 @@ document.addEventListener('keydown', (e) => {
 const pendentes = () => S.moves.filter((m) => m.brandId === S.currentBrandId && m.type === 'venda' && m.pending && !m.reversed).sort((a, b) => b.date.localeCompare(a.date));
 function quickSaleSheet() {
   if (typeof exigirPlano === 'function' && !exigirPlano()) return;
-  openSheet(`<h3>⚡ Venda rápida</h3>
-    <p class="small muted" style="margin:0 0 10px">Para quando não dá tempo de bipar. Depois, com calma, você diz qual peça foi e o estoque é atualizado.</p>
+  openSheet(`<div class="vhead"><h3>Venda rápida</h3><span class="pill">sem etiqueta</span></div>
     <form id="qsF">
-      <label class="field"><span>Valor da peça (R$) *</span><input name="price" inputmode="decimal" placeholder="0,00" class="big-input" autocomplete="off"></label>
-      <label class="field"><span>Que peça é? <small class="muted">(opcional)</small></span>
+      <section class="vstep">
+        <h2><span class="n">01</span> — Valor</h2>
+        <p class="hint">Para quando não dá tempo de bipar. Depois, com calma, você diz qual peça foi e o estoque é atualizado.</p>
+        <label class="field"><span>Valor da peça *</span><div class="money big-money"><b>R$</b><input name="price" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></label>
+        <label class="field"><span>Quantidade</span><span class="qstep"><button type="button" data-qd="-1">−</button><input name="qty" type="number" min="1" value="1" inputmode="numeric"><button type="button" data-qd="1">+</button></span></label>
+      </section>
+      <section class="vstep">
+        <h2><span class="n">02</span> — Que peça é? <small class="muted" style="font-weight:500">(opcional)</small></h2>
+        <p class="hint">Ajuda a conferir depois.</p>
         <div class="chips wrap" data-qtype>${PIECE_TYPES.map((t) => `<button type="button" class="chip" data-val="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-        <input name="name" placeholder="Ou escreva (ex.: Blusa listrada)" autocomplete="off"></label>
-      ${pickerHTML(colorOptions())}
-      <label class="field"><span>Quantidade</span><input name="qty" type="number" min="1" value="1" inputmode="numeric"></label>
-      <button class="btn sell big block">✔ Pôr na sacola e finalizar</button>
-      <button type="button" class="btn secondary block" style="margin-top:8px" id="qsMore">+ Pôr na sacola e lançar outra</button>
-      <button type="button" class="btn danger block" style="margin-top:8px" id="qsCancel">✕ Cancelar</button>
+        <input name="name" placeholder="Ou escreva (ex.: Blusa listrada)" autocomplete="off" style="margin-top:10px">
+        ${pickerHTML(colorOptions())}
+      </section>
+      <div class="vbar">
+        <button class="btn big block">Pôr na sacola e finalizar</button>
+        <div class="two"><button type="button" class="btn secondary" id="qsMore">+ Lançar outra</button><button type="button" class="btn ghost" id="qsCancel">Cancelar</button></div>
+      </div>
     </form>`, (sh) => {
     const f = $('#qsF', sh); const pick = bindPicker(sh); let tipo = '';
+    $$('[data-qd]', sh).forEach((b) => b.onclick = () => { f.qty.value = Math.max(1, int(f.qty.value) + +b.dataset.qd); });
     $$('[data-qtype] [data-val]', sh).forEach((b) => b.onclick = () => {
       tipo = tipo === b.dataset.val ? '' : b.dataset.val;
       $$('[data-qtype] [data-val]', sh).forEach((x) => x.classList.toggle('active', x.dataset.val === tipo));

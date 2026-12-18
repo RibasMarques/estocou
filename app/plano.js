@@ -2,7 +2,7 @@
 'use strict';
 
 const PLANOS = {
-  essencial: { nome: 'Essencial', mensal: 19.9, anual: 199, desc: 'Estoque, bipar, vendas, fotos e relatórios. 1 loja.' },
+  essencial: { nome: 'Essencial', mensal: 29.9, anual: 299, desc: 'Estoque, bipar, vendas, fotos e relatórios. 1 loja.' },
   completo: { nome: 'Completo', mensal: 39.9, anual: 399, desc: 'Tudo do Essencial + clientes, fiado, mensagens e até 3 lojas.' },
   fundador: { nome: 'Vitalício · lote fundador', unico: 997, desc: 'Plano Completo para sempre, pagando uma vez só. Só 30 vagas.' },
 };
