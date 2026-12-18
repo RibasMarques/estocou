@@ -992,9 +992,10 @@ function viewMore() {
         <label class="field"><span>Chave Pix</span><input name="pix" value="${esc(b.pix || '')}" placeholder="CNPJ, e-mail ou celular"></label>
       </div>
       <label class="field"><span>Prazo para troca (dias)</span><input name="trocaDias" type="number" min="0" inputmode="numeric" value="${trocaDias()}"></label>
-      <label class="field"><span>Agradecimento pela compra</span><textarea name="msgThanks" rows="9">${esc(b.msgThanks || DEFAULT_THANKS)}</textarea></label>
+      <label class="row" style="gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" name="autoWa" ${b.autoWa !== false ? 'checked' : ''} style="width:20px;height:20px"><span>Abrir o WhatsApp com o agradecimento sozinho ao finalizar a venda</span></label>
+      <label class="field"><span>Agradecimento pela compra</span><textarea name="msgThanks" rows="16">${esc(b.msgThanks || DEFAULT_THANKS)}</textarea></label>
       <label class="field"><span>Lembrete de pagamento (fiado)</span><textarea name="msgDebt" rows="7">${esc(b.msgDebt || DEFAULT_DEBT)}</textarea></label>
-      <p class="small muted" style="margin:0 0 10px">Palavras entre chaves são trocadas sozinhas: <b>{nome}</b> (primeiro nome), <b>{loja}</b>, <b>{pecas}</b> (o que levou hoje), <b>{total}</b>, <b>{troca}</b> (prazo de troca), <b>{instagram}</b>, <b>{valor}</b> (quanto deve), <b>{vencimento}</b>, <b>{pix}</b>.</p>
+      <p class="small muted" style="margin:0 0 10px">Palavras entre chaves são trocadas sozinhas: <b>{nome}</b> (primeiro nome), <b>{loja}</b>, <b>{pecas}</b> (o que levou hoje), <b>{total}</b>, <b>{pagamento}</b> (forma de pagamento), <b>{troca}</b> (data limite da troca), <b>{instagram}</b>, <b>{valor}</b> (quanto deve), <b>{vencimento}</b>, <b>{pix}</b>.</p>
       <div class="btn-row"><button type="button" class="btn ghost" id="msgReset">Voltar ao padrão</button><button class="btn">Salvar</button></div>
     </form>
 
@@ -1028,7 +1029,7 @@ function viewMore() {
   $('#renameF').onsubmit = (e) => { e.preventDefault(); const n = e.target.name.value.trim(); if (!n) return; b.name = n; save(); toast('Nome atualizado'); setHeader('Mais opções'); };
   $('#msgF').onsubmit = (e) => {
     e.preventDefault(); const f = e.target;
-    b.instagram = f.instagram.value.trim(); b.pix = f.pix.value.trim(); b.trocaDias = Math.max(0, int(f.trocaDias.value));
+    b.instagram = f.instagram.value.trim(); b.pix = f.pix.value.trim(); b.trocaDias = Math.max(0, int(f.trocaDias.value)); b.autoWa = f.autoWa.checked;
     b.msgThanks = f.msgThanks.value.trim() === DEFAULT_THANKS.trim() ? '' : f.msgThanks.value;
     b.msgDebt = f.msgDebt.value.trim() === DEFAULT_DEBT.trim() ? '' : f.msgDebt.value;
     save(); toast('Mensagens salvas');
@@ -1086,17 +1087,21 @@ function download(name, content, type) {
 const PAY = { pix: 'Pix', credito: 'Crédito', debito: 'Débito', dinheiro: 'Dinheiro', fiado: 'Fiado (a prazo)' };
 const DEFAULT_THANKS = `Oi, {nome}! 💛
 
-Aqui é da {loja}. Passando para agradecer pela sua compra hoje e pela confiança em nós!
+Que alegria ter você aqui na {loja}! Muito obrigada pela confiança e pela compra.
 
-Você levou:
+🛍️ O que você levou:
 {pecas}
 
-📸 Quando usar, publica o seu look e marca a gente no Instagram: {instagram}
-✨ Segue a gente para ver as novidades em primeira mão.
-💕 E se gostou, compartilha com as amigas!
-🔄 Se precisar trocar, você tem até {troca}.
+💰 Total: {total}
+💳 Pago via: {pagamento}
 
-Um beijo e até a próxima!`;
+🔄 Se precisar trocar, fica tranquilo(a): você tem até {troca}. É só trazer a peça com etiqueta e sem uso.
+
+🤍 Para a peça durar bastante, siga as instruções da etiqueta na hora de lavar. Danos por lavagem ou uso inadequado não entram na troca, mas se aparecer qualquer defeito de fabricação, é só me chamar que a gente resolve.
+
+📸 E se postar com a peça, marca a gente no {instagram}! Vamos adorar ver você usando. ✨
+
+Um beijo e até a próxima! 😘`;
 const DEFAULT_DEBT = `Oi, {nome}! Tudo bem? 😊
 
 Aqui é da {loja}. Passando para lembrar do valor em aberto de {valor}, com vencimento em {vencimento}.
@@ -1154,13 +1159,23 @@ function fillTpl(tpl, vars) {
     .replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m))
     .replace(/\n{3,}/g, '\n\n').trim();
 }
-function thanksText(c, dayIso = new Date().toISOString()) {
+function payLabel(sale) {
+  if (!sale || !sale.payment) return '';
+  if (sale.payment === 'credito') return sale.installments > 1 ? `Cartão de crédito em ${sale.installments}×` : 'Cartão de crédito';
+  if (sale.payment === 'debito') return 'Cartão de débito';
+  return PAY[sale.payment] || '';
+}
+function thanksText(c, dayIso = new Date().toISOString(), sale = null) {
   const b = brand();
-  const ms = customerMoves(c.id).filter((m) => dayKey(m.date) === dayKey(dayIso));
-  const pecas = ms.map((m) => `• ${m.snap.name} — ${[m.snap.color, m.snap.size].filter(Boolean).join(', ')}${m.qty > 1 ? ` (${m.qty} un.)` : ''}`).join('\n');
+  if (!sale) { const m0 = customerMoves(c.id).find((m) => m.saleId && dayKey(m.date) === dayKey(dayIso)); sale = m0 ? S.sales.find((x) => x.id === m0.saleId) : null; }
+  const ms = sale ? sale.items.map((id) => S.moves.find((m) => m.id === id)).filter(Boolean)
+    : customerMoves(c.id).filter((m) => dayKey(m.date) === dayKey(dayIso));
+  const pecas = ms.map((m) => `• ${m.snap.name}${m.snap.size ? ` ${m.snap.size}` : ''}${m.snap.color ? ` da cor ${m.snap.color}` : ''}${m.qty > 1 ? ` (${m.qty} un.)` : ''}`).join('\n');
+  const base = sale ? sale.date : dayIso;
   return fillTpl(b.msgThanks || DEFAULT_THANKS, {
-    nome: firstName(c.name), loja: b.name, pecas, instagram: b.instagram || '',
-    total: money(ms.reduce((a, m) => a + m.qty * m.unitPrice, 0)), troca: fmtDay(new Date(new Date(dayIso).getTime() + trocaDias() * 864e5).toISOString()),
+    nome: firstName(c.name), loja: b.name, pecas, instagram: b.instagram || '', pagamento: payLabel(sale),
+    total: money(sale ? sale.total : ms.reduce((a, m) => a + m.qty * m.unitPrice, 0)),
+    troca: trocaDias() ? fmtDay(new Date(new Date(base).getTime() + trocaDias() * 864e5).toISOString()) : '',
   });
 }
 function debtText(c) {
@@ -1357,6 +1372,9 @@ function checkoutSheet(opts = {}) {
       S.sales.push(sale);
       c.items = []; c.customerId = null;
       save(); vibrate([40, 40, 40]); drawCartBar();
+      if (cust && cust.phone && brand().autoWa !== false && phoneDigits(cust.phone).length >= 12) {
+        if (openWhatsApp(cust.phone, thanksText(cust, sale.date, sale))) { cust.lastThanks = new Date().toISOString(); save(); }
+      }
       saleDoneSheet(sale);
     };
     drawPay();
@@ -1382,7 +1400,7 @@ function saleDoneSheet(sale) {
       <button class="btn secondary" id="newSale">Nova venda</button>
     </div>
     <button class="btn ghost block" style="margin-top:8px" id="doneClose">Fechar</button>`, (sh) => {
-    if (c) bindSend(sh, c, 'thanks', `Obrigada pela sua compra na ${brand().name}! 💛`, () => thanksText(c, sale.date), () => { c.lastThanks = new Date().toISOString(); save(); });
+    if (c) bindSend(sh, c, 'thanks', `Obrigada pela sua compra na ${brand().name}! 💛`, () => thanksText(c, sale.date, sale), () => { c.lastThanks = new Date().toISOString(); save(); });
     $('#newSale', sh).onclick = () => { closeSheet(); openScanner({ mode: 'sell' }); };
     $('#doneClose', sh).onclick = () => { closeSheet(); render(); };
   });
@@ -2424,7 +2442,7 @@ function conferirSheet(m) {
 }
 
 // ---------- Troca ----------
-function trocaDias() { const b = brand(); return b && b.trocaDias != null && b.trocaDias !== '' ? Number(b.trocaDias) : 10; }
+function trocaDias() { const b = brand(); return b && b.trocaDias != null && b.trocaDias !== '' ? Number(b.trocaDias) : 7; }
 function trocaAte(m) { return new Date(new Date(m.date).getTime() + trocaDias() * 864e5); }
 function trocaSheet(m) {
   if (!m) return;
