@@ -2587,19 +2587,32 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- Atualização automática ----------
-// Procura versão nova ao abrir e ao voltar para o app; quando chega,
-// recarrega sozinho num momento seguro (sem formulário ou janela aberta).
+// Procura versão nova ao abrir e ao voltar para o app. Quando chega, mostra
+// uma faixa amarela "Atualizar" no topo; ao reabrir o app, atualiza sozinho
+// num momento seguro (sem formulário, janela ou câmera abertos).
+function avisoAtualizar() {
+  if (document.getElementById('updBar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'updBar'; bar.className = 'upd-bar'; bar.setAttribute('role', 'status');
+  bar.innerHTML = '<span class="upd-ic">↻</span><span class="upd-tx"><b>Tem versão nova do Estocou.</b> Atualize para usar as novidades.</span><button type="button" id="updGo">Atualizar</button>';
+  document.body.appendChild(bar);
+  $('#updGo').onclick = () => {
+    if (document.body.classList.contains('sheet-open') || location.hash.startsWith('#/form')) {
+      if (!confirm('Você tem algo aberto que ainda não foi salvo. Atualizar mesmo assim?')) return;
+    }
+    location.reload();
+  };
+}
 function autoAtualizar() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   const tinhaVersao = !!navigator.serviceWorker.controller;
   let pendente = false, recarregou = false;
   const seguro = () => !document.body.classList.contains('sheet-open') && !location.hash.startsWith('#/form') && !(document.getElementById('scanOverlay') && !document.getElementById('scanOverlay').hidden);
   const tentar = () => { if (pendente && !recarregou && seguro()) { recarregou = true; location.reload(); } };
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaVersao) { pendente = true; tentar(); } });
-  window.addEventListener('hashchange', () => setTimeout(tentar, 50));
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (tinhaVersao) { pendente = true; avisoAtualizar(); } });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
     const checar = () => reg.update().catch(() => {});
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checar(); tentar(); } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tentar(); checar(); } });
     setInterval(checar, 30 * 60 * 1000);
   }).catch(() => {});
 }
