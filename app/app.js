@@ -318,6 +318,7 @@ function setHeader(title, { back = false, sub = '' } = {}) {
   $('#switchBrandBtn').hidden = !b;
   $('#moreBtn').hidden = !b;
   const rb = $('#repBtn'); if (rb) rb.hidden = !b;
+  const cb = $('#catBtn'); if (cb) cb.hidden = !b;
   $('#bottomNav').hidden = !b;
   $('#tbNav').hidden = true;
   $('#sideNav').hidden = !b;
@@ -337,6 +338,7 @@ const routes = {
   mais: viewMore,
   clientes: viewCustomers,
   relatorios: viewReports,
+  catalogo: viewCatalogo,
   plano: () => viewPlano(),
   cliente: viewCustomer,
 };
@@ -1054,11 +1056,6 @@ function viewMore() {
       <div class="btn-row"><button type="button" class="btn ghost" id="msgReset">Voltar ao padrão</button><button class="btn">Salvar</button></div>
     </form>
 
-    <div class="section-title">Catálogo online</div>
-    <div class="card stack" id="catCard">${catalogoCard(b)}</div>
-
-    <div class="section-title">Relatórios</div>
-    <a class="btn secondary block" href="#/relatorios">Abrir relatórios e planilhas</a>
 
     <div class="section-title">Conta</div>
     <div class="card stack">
@@ -1080,7 +1077,6 @@ function viewMore() {
 
   const sn = $('#syncNow'); if (sn) sn.onclick = async () => { sn.disabled = true; sn.textContent = 'Sincronizando…'; const ok = await nuvemSincronizar(); toast(ok ? '✔ Tudo salvo na nuvem' : 'Sem internet agora. Tentamos de novo sozinhos.'); viewMore(); };
   const lo = $('#logout'); if (lo) lo.onclick = () => nuvemSair();
-  ligarCatalogo(b);
   $('#renameF').onsubmit = (e) => { e.preventDefault(); const n = e.target.name.value.trim(); if (!n) return; b.name = n; save(); toast('Nome atualizado'); setHeader('Mais opções'); };
   $('#msgF').onsubmit = (e) => {
     e.preventDefault(); const f = e.target;
@@ -2808,7 +2804,7 @@ function ligarCatalogo(b) {
     if (!ok) { cfg.ativo = false; bt.disabled = false; bt.textContent = 'Criar meu catálogo'; return toast('Sem internet agora. Tente de novo conectada.', 3500); }
     save(); redraw(); toast('Catálogo criado 🎉');
   });
-  on('catDesligar', async () => { if (!(await confirmSheet('Tirar o catálogo do ar?', 'O link para de mostrar as peças. Você pode ligar de novo quando quiser.', 'Tirar do ar'))) return; cfg.ativo = false; save(); catalogoPublicar(b, true); viewMore(); });
+  on('catDesligar', async () => { if (!(await confirmSheet('Tirar o catálogo do ar?', 'O link para de mostrar as peças. Você pode ligar de novo quando quiser.', 'Tirar do ar'))) return; cfg.ativo = false; save(); catalogoPublicar(b, true); redraw(); });
   on('catCopiar', () => { (navigator.clipboard ? navigator.clipboard.writeText(catalogoLink(b)) : Promise.reject()).then(() => toast('Link copiado'), () => { $('#catLink', box).select(); }); });
   on('catVer', () => { try { localStorage.setItem('estocou.catalogoPrevia', JSON.stringify(catalogoDados(b))); } catch (_) { return toast('Fotos demais para a prévia neste aparelho.'); } window.open(`../catalogo/?l=${encodeURIComponent(cfg.slug)}&previa=1`, '_blank'); });
   on('catEnviar', () => {
@@ -2817,6 +2813,20 @@ function ligarCatalogo(b) {
   });
   on('catPecas', () => catalogoPecasSheet(b, redraw));
   const w = $('#catWhats', box); if (w) w.onchange = () => { cfg.whats = w.value.trim(); save(); catalogoPublicar(b); toast('WhatsApp dos pedidos salvo'); };
+}
+function viewCatalogo() {
+  setHeader('Catálogo');
+  const b = brand();
+  app.innerHTML = `
+    <div class="card stack" id="catCard">${catalogoCard(b)}</div>
+    <div class="section-title">Como funciona</div>
+    <div class="card stack small">
+      <div><b>1. Mande o link</b><div class="muted">No WhatsApp, no Instagram (na bio ou nos stories) ou no status.</div></div>
+      <div><b>2. A cliente escolhe</b><div class="muted">Ela vê fotos, preços e só os tamanhos que você tem. Escolhe cor, tamanho e quantidade.</div></div>
+      <div><b>3. O pedido chega no seu WhatsApp</b><div class="muted">Pronto, com as peças e o total. Você confirma, combina pagamento e entrega e registra a venda no app.</div></div>
+      <div><b>Sempre atualizado</b><div class="muted">Vendeu ou cadastrou peça? O catálogo se atualiza sozinho. Peça esgotada some.</div></div>
+    </div>`;
+  ligarCatalogo(b);
 }
 function catalogoPecasSheet(b, depois) {
   const cfg = catalogoCfg(b);

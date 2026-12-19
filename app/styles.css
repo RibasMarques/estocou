@@ -759,3 +759,13 @@ body.scan-top #scanOverlay { z-index: 70; }
 .pixinfo { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .pixval { font-size: 1.35rem; }
 @media (max-width: 380px) { .pixbox { flex-direction: column; } }
+
+/* Celular: cabe o título + loja + 3 botões (catálogo, relatórios, configurações) */
+@media (max-width: 599px) {
+  .topbar-in { gap: 6px; }
+  .topbar-title span { font-size: 19px; letter-spacing: -.01em; }
+  .icon-btn.round { width: 38px; height: 38px; border-radius: 12px; flex: none; }
+  .icon-btn.round .ic { width: 19px; height: 19px; }
+  .tb-pill { padding: 9px 8px; max-width: 92px; flex: none; gap: 4px; }
+  .tb-pill .ic { display: none; }
+}
