@@ -56,31 +56,41 @@
     <a href="#/vendas" data-nav="vendas"><i data-ic="cart"></i>Vendas</a>
   </nav>
 
-  <!-- Scanner -->
-  <div class="overlay" id="scanOverlay" hidden>
-    <div class="scan-box">
-      <div class="scan-head">
-        <strong id="scanTitle">Escanear código de barras</strong>
-        <button class="icon-btn light" id="scanClose" aria-label="Fechar">✕</button>
+  <!-- Scanner: Venda / Entrada -->
+  <div class="overlay sc" id="scanOverlay" hidden>
+    <div class="scan-box sc-box">
+      <div class="sc-head">
+        <div class="sc-tile" id="scanTile"><i data-ic="cart" id="scanTileSell"></i><i data-ic="package" id="scanTileIn" hidden></i><i data-ic="scan" id="scanTileField" hidden></i></div>
+        <div class="sc-ht"><h2 id="scanTitle">Venda</h2><p id="scanSub">Registre os produtos que a cliente está levando.</p></div>
+        <button class="sc-x" id="scanClose" aria-label="Fechar"><i data-ic="x"></i></button>
       </div>
-      <div class="mode-toggle" id="modeToggle" role="tablist" aria-label="O que fazer ao bipar">
-        <button type="button" data-mode="sell" role="tab">Venda <small>tira do estoque</small></button>
-        <button type="button" data-mode="in" role="tab">Entrada <small>soma no estoque</small></button>
+      <div class="sc-seg" id="modeToggle" role="tablist" aria-label="O que fazer ao bipar">
+        <button type="button" data-mode="sell" role="tab"><i data-ic="cart"></i><span><b>Venda</b><small>Tira do estoque</small></span><em class="sc-ok"><i data-ic="tick"></i></em></button>
+        <button type="button" data-mode="in" role="tab"><i data-ic="package"></i><span><b>Entrada</b><small>Soma no estoque</small></span><em class="sc-ok"><i data-ic="tick"></i></em></button>
       </div>
-      <div id="reader"></div>
+      <div class="sc-scan">
+        <div class="sc-scan-in">
+          <div class="sc-scan-top"><i data-ic="scan" class="sc-big"></i><span class="sc-div"></span><div><h3>Escaneie o produto</h3><p id="scanHint">Aponte a câmera para o código de barras ou QR Code da etiqueta.</p></div></div>
+          <div id="reader"></div>
+        </div>
+      </div>
       <div class="scan-flash" id="scanFlash" hidden></div>
-      <p class="scan-hint" id="scanHint">Aponte a câmera para o código de barras da etiqueta.</p>
-      <form class="manual-code" id="manualForm">
-        <input id="manualCode" inputmode="numeric" autocomplete="off" placeholder="Ou digite o código">
-        <button class="btn">OK</button>
+      <div class="sc-ou"><span>ou</span></div>
+      <form class="sc-code" id="manualForm">
+        <label><i data-ic="barcode"></i><input id="manualCode" inputmode="numeric" autocomplete="off" placeholder="Digite o código"></label>
+        <button>OK</button>
       </form>
-      <button type="button" class="btn sell block" id="scanQuick" style="margin-top:8px">⚡ Sem etiqueta? Venda rápida</button>
-      <button type="button" class="btn ok block" id="scanPick" style="margin-top:8px" hidden>📋 Sem etiqueta? Escolher a peça e a quantidade</button>
-      <div class="scan-log" id="scanLog" hidden>
-        <div class="row between"><b>Nesta entrada</b><span><b id="logTotal">0</b> peças</span></div>
+      <button type="button" class="sc-add" id="scanQuick"><em><i data-ic="plus"></i></em><span>Venda sem etiqueta</span><i data-ic="chevr"></i></button>
+      <button type="button" class="sc-add" id="scanPick" hidden><em><i data-ic="plus"></i></em><span>Escolher peça sem etiqueta</span><i data-ic="chevr"></i></button>
+      <div class="sc-card" id="scanLog">
+        <div class="sc-ch">
+          <div class="sc-tile soft"><i data-ic="layers"></i></div>
+          <div class="sc-ht"><h4 id="logTitle">Itens da venda</h4><p id="logSub">Produtos que serão vendidos.</p></div>
+          <span class="sc-pill" id="logTotal">0 itens</span>
+        </div>
         <div id="logList"></div>
-        <button type="button" class="btn ok block" id="finishIn">Concluir entrada</button>
       </div>
+      <button type="button" class="sc-fim" id="finishIn"><i data-ic="tick"></i><span id="finishTxt">Finalizar venda</span></button>
     </div>
   </div>
 

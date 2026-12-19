@@ -288,6 +288,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   check: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
   chev: '<path d="m6 9 6 6 6-6"/>',
+  chevr: '<path d="m9 6 6 6-6 6"/>',
   tick: '<path d="m5 12 5 5 9-10"/>',
   imagePlus: '<path d="M16 5h6M19 2v6M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/><circle cx="9" cy="9" r="2"/>',
   camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
@@ -302,6 +303,8 @@ const ICONS = {
   qr: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 19h2M19 15h2M15 19v2"/>',
   swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  barcode: '<path d="M4 6v12"/><path d="M7.5 6v12"/><path d="M11 6v12"/><path d="M14.5 6v12"/><path d="M18 6v12"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/>',
   gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
   basket: '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
 };
@@ -1799,12 +1802,15 @@ function setScanMode(mode) {
     b.classList.toggle('on', b.dataset.mode === mode);
     b.setAttribute('aria-selected', b.dataset.mode === mode);
   });
-  $('.scan-box').classList.toggle('mode-in', !field && mode === 'in');
-  $('#scanTitle').textContent = field ? 'Ler código da etiqueta'
-    : mode === 'in' ? 'Entrada de mercadoria' : 'Venda';
+  const isIn = !field && mode === 'in';
+  $('.scan-box').classList.toggle('mode-in', isIn);
+  $('#scanOverlay').classList.toggle('sc-in', isIn);
+  $('#scanTileSell').hidden = field || isIn; $('#scanTileIn').hidden = !isIn; $('#scanTileField').hidden = !field;
+  $('#scanTitle').textContent = field ? 'Ler código' : isIn ? 'Entrada' : 'Venda';
+  $('#scanSub').textContent = field ? 'Bipe a etiqueta para preencher o código da peça.'
+    : isIn ? 'Bipe as peças que chegaram para somar no estoque.' : 'Registre os produtos que a cliente está levando.';
   $('#scanHint').textContent = field ? 'Aponte a câmera para o código de barras da etiqueta.'
-    : mode === 'in' ? 'Bipe as peças que chegaram (código de barras ou QR code), uma de cada vez: cada bipe soma 1. Para outra peça igual, tire a etiqueta da câmera e aponte a próxima.'
-      : 'Bipe a peça que a cliente está levando: código de barras ou QR code.';
+    : 'Aponte a câmera para o código de barras ou QR Code. Cada bipe soma 1; para outra peça igual, tire a etiqueta da câmera e aponte de novo.';
   const qk = $('#scanQuick'); if (qk) qk.hidden = field || mode !== 'sell';
   const pk = $('#scanPick'); if (pk) pk.hidden = field || mode !== 'in';
   $('#scanFlash').hidden = true;
@@ -1892,14 +1898,50 @@ async function handleCode(raw, source = 'camera') {
     return;
   }
 
-  // VENDA: fecha a câmera e abre a peça
-  if (scanBusy) return;
-  scanBusy = true; beep(); vibrate();
-  await closeScanner();
-  scanBusy = false;
+  // VENDA: cada bipe põe 1 peça na lista da venda, sem fechar a câmera
+  if (!$('#scanOverlay').hidden) {
+    const now = Date.now();
+    if (source === 'camera' && code === lastIn.code && now - lastIn.seen < SAME_CODE_GAP) { lastIn.seen = now; return; }
+    lastIn = { code, seen: now };
+    const hit = findByBarcode(code);
+    if (hit) { addVendaScan(hit.variant); return; }
+    if (scanBusy) return; scanBusy = true;
+    vibrate([80, 60, 80]);
+    await closeScanner(); scanBusy = false;
+    notFoundSheet(code, 'sell');
+    return;
+  }
   const hit = findByBarcode(code);
   if (hit) { showSellSheet(hit.variant, { fromScan: true }); return; }
   notFoundSheet(code, 'sell');
+}
+
+// Bipe na venda: 1 peça na sacola, pelo preço da etiqueta (desconto vai no fechamento).
+function addVendaScan(v) {
+  const p = getProduct(v.productId);
+  const fl = $('#scanFlash');
+  if (!cartAdd(v, 1, round2(p.price || 0))) {
+    vibrate([80, 60, 80]);
+    fl.className = 'scan-flash warn'; fl.hidden = false;
+    fl.textContent = v.qty <= 0 ? `${p.name} — ${v.color || '—'} · ${v.size || '—'} está esgotada.` : `Só há ${v.qty} em estoque desta peça.`;
+    return;
+  }
+  beep(); vibrate();
+  fl.className = 'scan-flash'; fl.hidden = false;
+  fl.innerHTML = `✔ ${esc(p.name)} — ${esc(v.color || '—')} · ${esc(v.size || '—')} · ${money(p.price || 0)}`;
+  void fl.offsetWidth;
+  drawEntradaLog();
+}
+function vendaQtd(idx, delta) {
+  const it = cart().items[idx]; if (!it) return;
+  if (delta > 0 && !it.quick) {
+    const v = getVariant(it.variantId); if (!v) return;
+    const inCart = cart().items.filter((i) => i.variantId === v.id).reduce((a, i) => a + i.qty, 0);
+    if (v.qty < inCart + 1) { toast(`Só há ${v.qty} em estoque.`); return; }
+  }
+  it.qty += delta;
+  if (it.qty <= 0) cart().items.splice(idx, 1);
+  save(); drawCartBar(); drawEntradaLog();
 }
 
 // Soma peças no estoque de uma variação e registra na lista da entrada atual.
@@ -1936,24 +1978,49 @@ function undoEntrada(variantId) {
 }
 
 function drawEntradaLog() {
-  const show = scanMode === 'in' && !(scanCtx && scanCtx.mode === 'field');
-  $('#scanLog').hidden = !show;
-  if (!show) return;
-  const total = entradaLog.reduce((a, e) => a + logCount(e), 0);
-  $('#logTotal').textContent = total;
-  $('#logList').innerHTML = entradaLog.length ? entradaLog.map((e) => {
-    const v = getVariant(e.variantId); if (!v) return '';
-    const p = getProduct(v.productId);
-    return `<div class="log-item">
-      <span class="plus">+${logCount(e)}</span>
-      <div class="grow"><div class="ellipsis"><b>${esc(p.name)}</b></div>
-        <div class="small muted">${swatch(v.color)}${esc(v.color || '—')} · Tam. ${esc(v.size || '—')} · agora ${v.qty}</div></div>
-      <button type="button" class="more-var" data-morevar="${p.id}">+ cor/tam</button>
-      <button type="button" data-undo="${v.id}" aria-label="Desfazer uma peça">−1</button></div>`;
-  }).join('') : '<p class="small muted" style="margin:6px 0">Nenhuma peça bipada ainda.</p>';
-  $$('#logList [data-undo]').forEach((b) => b.onclick = () => undoEntrada(b.dataset.undo));
-  $$('#logList [data-morevar]').forEach((b) => b.onclick = async () => { await closeScanner(); entradaManualSheet(getProduct(b.dataset.morevar)); });
-  $('#finishIn').textContent = total ? `Concluir entrada (${total} peça${total > 1 ? 's' : ''})` : 'Fechar';
+  const field = !!(scanCtx && scanCtx.mode === 'field');
+  $('#scanLog').hidden = field; $('#finishIn').hidden = field;
+  if (field) return;
+  const vazio = (t) => `<div class="sc-empty">${ic('info')}<span>${t}</span></div>`;
+  const qtyBtns = (a, b, n) => `<div class="sc-qty"><button type="button" ${a} aria-label="Menos uma">${ic('minus')}</button><b>${n}</b><button type="button" ${b} aria-label="Mais uma">${ic('plus')}</button></div>`;
+  const itens = (n) => `${n} ${n === 1 ? 'item' : 'itens'}`;
+  if (scanMode === 'in') {
+    const total = entradaLog.reduce((a, e) => a + logCount(e), 0);
+    $('#logTitle').textContent = 'Itens da entrada';
+    $('#logSub').textContent = 'Peças que vão somar no estoque.';
+    $('#logTotal').textContent = itens(total);
+    $('#logList').innerHTML = entradaLog.length ? entradaLog.map((e) => {
+      const v = getVariant(e.variantId); if (!v) return '';
+      const p = getProduct(v.productId);
+      return `<div class="sc-item">${thumbHTML(p)}
+        <div class="sc-it"><b>${esc(p.name)}</b><span>${swatch(v.color)}${esc(v.color || '—')} / ${esc(v.size || '—')} · agora ${v.qty}</span>
+          <button type="button" class="sc-more" data-morevar="${p.id}">+ outra cor ou tamanho</button></div>
+        ${qtyBtns(`data-undo="${v.id}"`, `data-again="${v.id}"`, logCount(e))}</div>`;
+    }).join('') : vazio('Nenhuma peça bipada ainda.');
+    $$('#logList [data-undo]').forEach((b) => b.onclick = () => undoEntrada(b.dataset.undo));
+    $$('#logList [data-again]').forEach((b) => b.onclick = () => { const v = getVariant(b.dataset.again); if (v) addEntrada(v, 1, 'Entrada manual'); });
+    $$('#logList [data-morevar]').forEach((b) => b.onclick = async () => { await closeScanner(); entradaManualSheet(getProduct(b.dataset.morevar)); });
+    $('#finishTxt').textContent = total ? 'Concluir entrada' : 'Fechar';
+    $('#finishIn').disabled = false;
+    return;
+  }
+  const its = brand() ? cart().items : [];
+  const n = its.reduce((a, i) => a + i.qty, 0);
+  $('#logTitle').textContent = 'Itens da venda';
+  $('#logSub').textContent = 'Produtos que serão vendidos.';
+  $('#logTotal').textContent = itens(n);
+  $('#logList').innerHTML = its.length ? its.map((it, idx) => {
+    const v = it.quick ? null : getVariant(it.variantId);
+    const p = v ? getProduct(v.productId) : null;
+    const nome = p ? p.name : (it.name || 'Peça');
+    const cor = v ? v.color : it.color, tam = v ? v.size : it.size;
+    return `<div class="sc-item">${thumbHTML(p || { name: nome })}
+      <div class="sc-it"><b>${esc(nome)}</b><span>${cor ? swatch(cor) : ''}${esc(cor || '—')} / ${esc(tam || '—')} · ${money(it.price)}</span></div>
+      ${qtyBtns(`data-vq="${idx}" data-d="-1"`, `data-vq="${idx}" data-d="1"`, it.qty)}</div>`;
+  }).join('') + `<div class="sc-total"><span>Total</span><b>${money(cartSubtotal())}</b></div>` : vazio('Nenhum produto adicionado ainda.');
+  $$('#logList [data-vq]').forEach((b) => b.onclick = () => vendaQtd(+b.dataset.vq, +b.dataset.d));
+  $('#finishTxt').textContent = 'Finalizar venda';
+  $('#finishIn').disabled = !n;
 }
 
 // Depois de cadastrar/vincular um código novo: segue o fluxo do modo em que estava.
@@ -1968,7 +2035,9 @@ function afterNewCode(v, mode, alreadyCounted = false) {
     closeSheet();
     openScanner({ mode: 'in' }).then(() => { if (!alreadyCounted) addEntrada(v, 1); });
   } else {
-    showSellSheet(v, { fromScan: true });
+    lastIn = { code: v.barcode, seen: Date.now() };
+    closeSheet();
+    openScanner({ mode: 'sell' }).then(() => addVendaScan(v));
   }
 }
 
@@ -2471,7 +2540,11 @@ function newVariantSheet(p, code, mode) {
 
 $('#scanFab').onclick = () => openScanner({ mode: 'sell' });
 $('#scanClose').onclick = () => (scanMode === 'in' && !(scanCtx && scanCtx.mode === 'field') ? finishEntrada() : closeScanner());
-$('#finishIn').onclick = finishEntrada;
+$('#finishIn').onclick = async () => {
+  if (scanMode === 'in') return finishEntrada();
+  if (!cartCount()) return;
+  await closeScanner(); checkoutSheet();
+};
 $$('#modeToggle [data-mode]').forEach((b) => b.onclick = () => setScanMode(b.dataset.mode));
 $('#manualForm').onsubmit = (e) => { e.preventDefault(); handleCode($('#manualCode').value, 'manual'); $('#manualCode').value = ''; };
 
