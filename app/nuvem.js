@@ -271,7 +271,7 @@ function viewLogin() {
         <label class="field"><span>Senha ${criar ? '(mínimo 6 letras ou números)' : ''}</span><input name="senha" type="password" required minlength="6" autocomplete="${criar ? 'new-password' : 'current-password'}"></label>
         <p class="small" id="loginMsg" style="color:var(--bad);margin:0 0 8px" ${NUVEM.avisoLogin ? '' : 'hidden'}>${NUVEM.avisoLogin ? esc(NUVEM.avisoLogin) : ''}</p>
         <button class="btn big block" id="loginBtn">${criar ? 'Criar minha conta' : 'Entrar'}</button>
-        ${criar ? '<p class="small muted" style="margin:10px 0 0;text-align:center">14 dias grátis. Não pedimos cartão.</p>' : '<button type="button" class="btn ghost block" id="esqueciBtn" style="margin-top:10px">Esqueci a senha</button>'}
+        ${criar ? '<p class="small muted" style="margin:10px 0 0;text-align:center">7 dias grátis. Não pedimos cartão.</p>' : '<button type="button" class="btn ghost block" id="esqueciBtn" style="margin-top:10px">Esqueci a senha</button>'}
       </form>
       ${temLocal ? `<div class="alert ok small">Este aparelho já tem ${S.products.length} produto${S.products.length === 1 ? '' : 's'} cadastrado${S.products.length === 1 ? '' : 's'}. Ao ${criar ? 'criar a conta' : 'entrar'}, eles vão junto para a nuvem.</div>` : ''}
       ${!NUVEM.sb ? '<div class="alert warn small">Sem internet agora. Conecte para entrar ou criar a conta.</div>' : ''}
