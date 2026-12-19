@@ -1,4 +1,4 @@
-/* Estocou — inventário de roupas por marca, com leitura de código de barras.
+/* Estocou — estoque para lojas de moda (roupas, calçados e acessórios), com leitura de código de barras.
  * Os dados ficam salvos no próprio aparelho (IndexedDB). Use "Mais > Backup" para copiar.
  */
 'use strict';
@@ -16,6 +16,24 @@ const fmtDate = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit',
 const initials = (s) => (s || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 const SIZES = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'G1', 'G2', 'G3', '34', '36', '38', '40', '42', '44', '46', '48', '50', 'Único'];
+const SIZES_CALCADO = ['33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44'];
+const SIZES_ACESSORIO = ['Único', 'P', 'M', 'G'];
+const TIPOS_PECA = { roupa: 'Roupa', calcado: 'Calçado', acessorio: 'Acessório' };
+const sizesDoTipo = (t) => (t === 'calcado' ? SIZES_CALCADO : t === 'acessorio' ? SIZES_ACESSORIO : SIZES);
+// Adivinha o tipo pela categoria (só sugestão; a loja pode trocar)
+function tipoPorCategoria(cat) {
+  const c = String(cat || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (/(sapat|tenis|sandal|rasteir|chinel|bota|scarpin|mocassim|tamanc|calcad|mule|salto|anabela|oxford|slide)/.test(c)) return 'calcado';
+  if (/(bolsa|cinto|colar|brinc|pulseir|anel|bijou|biju|oculos|chapeu|bone|lenco|echarpe|carteir|necessaire|acessori|relogio|tiara|presilh|mochila)/.test(c)) return 'acessorio';
+  return '';
+}
+// Ordem dos tamanhos: letras (PP…G3), depois números em ordem crescente, depois o resto
+function cmpTam(a, b) {
+  const L = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'G1', 'G2', 'G3'];
+  const k = (x) => { const u = String(x).toUpperCase(); const i = L.indexOf(u); if (i > -1) return [0, i]; if (/^\d+([.,]\d+)?$/.test(u)) return [1, parseFloat(u.replace(',', '.'))]; return [2, 0]; };
+  const ka = k(a), kb = k(b);
+  return ka[0] - kb[0] || ka[1] - kb[1] || String(a).localeCompare(String(b));
+}
 const COLORS = {
   preto: '#111', branco: '#fff', 'off white': '#f4efe6', cinza: '#9a9a9a', 'cinza mescla': '#b5b5b5', grafite: '#4a4a4a',
   azul: '#2a5bd7', 'azul marinho': '#1c2a4d', 'azul claro': '#9cc3f0', jeans: '#4d6a92', verde: '#2f8a4c', 'verde militar': '#4b5320',
@@ -501,10 +519,7 @@ function viewProducts() {
 function gradeTable(p) {
   const vs = variantsOf(p.id);
   const colors = [...new Set(vs.map((v) => v.color || '—'))];
-  const sizes = [...new Set(vs.map((v) => v.size || '—'))].sort((a, b) => {
-    const ia = SIZES.indexOf(a), ib = SIZES.indexOf(b);
-    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a.localeCompare(b);
-  });
+  const sizes = [...new Set(vs.map((v) => v.size || '—'))].sort(cmpTam);
   const cell = (c, s) => {
     const list = vs.filter((v) => (v.color || '—') === c && (v.size || '—') === s);
     if (!list.length) return '<td class="qempty">·</td>';
@@ -699,7 +714,9 @@ function viewForm(id) {
   const cache = new Map(vars.map((v) => [`${(v.color || '').toLowerCase()}|${(v.size || '').toLowerCase()}`, v]));
   let minDefault = vars.length ? (vars[0].min ?? 1) : 1;
   const colorList = () => uniq([...Object.keys(COLORS).map((c) => c[0].toUpperCase() + c.slice(1)), ...selC]);
-  const sizeList = () => uniq([...SIZES, ...selS]);
+  let tipo = p.tipo || tipoPorCategoria(p.category) || 'roupa';
+  let tipoEscolhido = !!p.tipo;
+  const sizeList = () => uniq([...sizesDoTipo(tipo), ...selS]);
 
   app.innerHTML = `
     <form id="pform" class="pform">
@@ -726,7 +743,7 @@ function viewForm(id) {
         </div>
         <div class="two">
           <label class="field"><span>Coleção</span><input name="collection" value="${esc(p.collection)}" placeholder="Ex.: Verão 2027"></label>
-          <label class="field"><span>Tecido / composição</span><input name="fabric" value="${esc(p.fabric)}" placeholder="Ex.: 100% linho"></label>
+          <label class="field"><span>Tecido / material</span><input name="fabric" value="${esc(p.fabric)}" placeholder="Ex.: 100% linho"></label>
         </div>
         <div class="two">
           <label class="field"><span>Preço de venda *</span><div class="money"><b>R$</b><input name="price" required inputmode="decimal" placeholder="0,00" value="${p.price ? String(p.price).replace('.', ',') : ''}"></div></label>
@@ -737,6 +754,8 @@ function viewForm(id) {
       <section class="fstep">
         <h2><span class="n">03</span> — Cores, tamanhos e quantidades</h2>
         <p class="hint">Toque nas cores e nos tamanhos que essa peça tem. Depois diga quantas peças há de cada.</p>
+        <div class="sub">Tipo de peça</div>
+        <div class="chips wrap" id="fTipo"></div>
         <div class="sub">Cores</div>
         <div class="chips wrap" id="fColors"></div>
         <div class="sub">Tamanhos</div>
@@ -783,6 +802,12 @@ function viewForm(id) {
   };
   const lose = (pred) => vars.filter((v) => pred(v) && !v._new && v.qty > 0).reduce((a, v) => a + v.qty, 0);
   const drawChips = () => {
+    $('#fTipo').innerHTML = Object.entries(TIPOS_PECA).map(([k, l]) => `<button type="button" class="chip ${k === tipo ? 'active' : ''}" data-tipo="${k}">${l}</button>`).join('');
+    $$('#fTipo [data-tipo]').forEach((b) => b.onclick = () => {
+      tipo = b.dataset.tipo; tipoEscolhido = true;
+      if (tipo === 'acessorio' && !selS.length) selS = ['Único'];
+      drawAllVars();
+    });
     $('#fColors').innerHTML = colorList().map((c) => `<button type="button" class="chip ${selC.some((x) => x.toLowerCase() === c.toLowerCase()) ? 'active' : ''}" data-c="${esc(c)}">${c ? swatch(c) : ''}${esc(c || 'Sem cor')}</button>`).join('') + '<button type="button" class="chip outro" id="fNewC">＋ Outra cor</button>';
     $('#fSizes').innerHTML = sizeList().map((sz) => `<button type="button" class="chip ${selS.some((x) => x.toLowerCase() === sz.toLowerCase()) ? 'active' : ''}" data-s="${esc(sz)}">${esc(sz || 'Sem tamanho')}</button>`).join('') + '<button type="button" class="chip outro" id="fNewS">＋ Outro</button>';
     $$('#fColors [data-c]').forEach((b) => b.onclick = () => {
@@ -804,7 +829,7 @@ function viewForm(id) {
       drawAllVars();
     });
     $('#fNewC').onclick = () => { const c = (prompt('Nome da cor') || '').trim(); if (c && !selC.some((x) => x.toLowerCase() === c.toLowerCase())) { selC.push(c); drawAllVars(); } };
-    $('#fNewS').onclick = () => { const sz = (prompt('Tamanho (ex.: 52, XXG, 10 anos)') || '').trim(); if (sz && !selS.some((x) => x.toLowerCase() === sz.toLowerCase())) { selS.push(sz); drawAllVars(); } };
+    $('#fNewS').onclick = () => { const sz = (prompt(tipo === 'calcado' ? 'Numeração (ex.: 32, 45, 36/37)' : tipo === 'acessorio' ? 'Tamanho (ex.: 90 cm, Ajustável)' : 'Tamanho (ex.: 52, XXG, 10 anos)') || '').trim(); if (sz && !selS.some((x) => x.toLowerCase() === sz.toLowerCase())) { selS.push(sz); drawAllVars(); } };
   };
   const drawGrid = () => {
     const cs = selC.length ? selC : ['']; const ss = [...new Set(vars.map((v) => v.size))];
@@ -831,6 +856,8 @@ function viewForm(id) {
     });
   };
   const drawAllVars = () => { sync(); drawChips(); drawGrid(); drawCodes(); if (mudou) mudou(); };
+  const catIn = document.querySelector('#pform [name="category"]');
+  if (catIn) catIn.addEventListener('change', () => { const t = tipoPorCategoria(catIn.value); if (t && !tipoEscolhido && t !== tipo) { tipo = t; if (tipo === 'acessorio' && !selS.length) selS = ['Único']; drawAllVars(); } });
   sync(); drawChips(); drawGrid(); drawCodes();
   $('#fMin').oninput = () => { minDefault = int($('#fMin').value); cache.forEach((v) => { v.min = minDefault; }); };
   $('#fCancel').onclick = () => (history.length > 1 ? history.back() : (location.hash = '#/produtos'));
@@ -870,7 +897,7 @@ function viewForm(id) {
     const data = {
       name: f.name.value.trim(), ref: f.ref.value.trim(), category: f.category.value.trim(), maker: f.maker.value.trim(),
       supplier: f.supplier.value.trim(), collection: f.collection.value.trim(), fabric: f.fabric.value.trim(),
-      cost: num(f.cost.value), price: num(f.price.value), description: det.description(), tags: [...tags], audio: det.audio, photos: photos.slice(0, MAX_FOTOS), photo: photos[0] || '', quick: false,
+      tipo, cost: num(f.cost.value), price: num(f.price.value), description: det.description(), tags: [...tags], audio: det.audio, photos: photos.slice(0, MAX_FOTOS), photo: photos[0] || '', quick: false,
       updatedAt: new Date().toISOString(),
     };
     let prod;
@@ -1563,6 +1590,7 @@ function customerFormSheet(c, onSave, onCancel, preName = '') {
       </div>
       <label class="field"><span>Tamanho que costuma usar</span>
         <div class="chips wrap" id="cfSize">${QUICK_SIZES.map((s) => `<button type="button" class="chip big ${x.size === s ? 'active' : ''}" data-s="${s}">${s}</button>`).join('')}</div></label>
+      <label class="field"><span>Número do calçado</span><input name="shoe" value="${esc(x.shoe || '')}" placeholder="Ex.: 36" inputmode="numeric" style="max-width:140px"></label>
       <label class="field"><span>Observações</span><textarea name="notes" rows="2" placeholder="Ex.: prefere peças soltinhas, não gosta de amarelo">${esc(x.notes)}</textarea></label>
       <div class="btn-row"><button type="button" class="btn ghost" id="cfCancel">Voltar</button><button class="btn">Salvar</button></div>
     </form>`, (sh) => {
@@ -1572,13 +1600,13 @@ function customerFormSheet(c, onSave, onCancel, preName = '') {
     sheetBeforeClose = () => {
       if (c || salvo) return;
       const f = $('#cf', sh); if (!f) return;
-      const d = { brandId: S.currentBrandId, name: f.cname.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), instagram: f.instagram.value.trim(), birthday: f.birthday.value.trim(), size, notes: f.notes.value.trim() };
+      const d = { brandId: S.currentBrandId, name: f.cname.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), instagram: f.instagram.value.trim(), birthday: f.birthday.value.trim(), size, shoe: f.shoe.value.trim(), notes: f.notes.value.trim() };
       custDraft = (d.name || d.phone || d.email || d.instagram || d.birthday || d.notes) ? d : null;
     };
     const dc = $('#cfDraftClear', sh);
     if (dc) dc.onclick = () => {
       custDraft = null; const f = $('#cf', sh);
-      ['cname', 'phone', 'email', 'instagram', 'birthday', 'notes'].forEach((k) => { f[k].value = ''; });
+      ['cname', 'phone', 'email', 'instagram', 'birthday', 'shoe', 'notes'].forEach((k) => { f[k].value = ''; });
       if (typed) { if (/[a-zA-ZÀ-ú]/.test(typed)) f.cname.value = typed; else f.phone.value = typed; }
       size = ''; $$('#cfSize [data-s]', sh).forEach((y) => y.classList.remove('active'));
       const n = $('#cfDraftNote', sh); if (n) n.hidden = true; f.cname.focus();
@@ -1586,7 +1614,7 @@ function customerFormSheet(c, onSave, onCancel, preName = '') {
     $('#cfCancel', sh).onclick = () => (onCancel ? onCancel() : closeSheet());
     $('#cf', sh).onsubmit = (e) => {
       e.preventDefault(); const f = e.target;
-      const data = { name: f.cname.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), instagram: f.instagram.value.trim(), birthday: f.birthday.value.trim(), size, notes: f.notes.value.trim() };
+      const data = { name: f.cname.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim(), instagram: f.instagram.value.trim(), birthday: f.birthday.value.trim(), size, shoe: f.shoe.value.trim(), notes: f.notes.value.trim() };
       if (!data.name) return;
       if (data.email && !validEmail(data.email)) return toast('Esse e-mail parece incompleto. Confira, por favor.', 3000);
       const dup = data.phone && customersOf().find((y) => y.id !== (c && c.id) && phoneDigits(y.phone) === phoneDigits(data.phone));
@@ -1665,7 +1693,7 @@ function viewCustomer(id) {
     <div class="card">
       <div class="row"><div class="thumb">${esc(initials(c.name))}</div>
         <div class="grow"><h2>${esc(c.name)}</h2>
-          <div class="small muted">${[c.phone, c.email, c.instagram, c.size ? `usa ${c.size}` : '', c.birthday ? `🎂 ${c.birthday}` : ''].filter(Boolean).map(esc).join(' · ') || 'sem contato'}</div></div></div>
+          <div class="small muted">${[c.phone, c.email, c.instagram, c.size ? `usa ${c.size}` : '', c.shoe ? `calça ${c.shoe}` : '', c.birthday ? `🎂 ${c.birthday}` : ''].filter(Boolean).map(esc).join(' · ') || 'sem contato'}</div></div></div>
       ${c.notes ? `<p class="small" style="margin:10px 0 0">📝 ${esc(c.notes)}</p>` : ''}
       ${c.credito > 0 ? `<div class="alert ok" style="margin:10px 0 0">💛 Crédito na loja: <b>${money(c.credito)}</b>. Aparece para usar na próxima compra dela.</div>` : ''}
       ${condHistoricoHTML(c.id)}
