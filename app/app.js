@@ -55,6 +55,7 @@ async function loadState() {
 let saveTimer;
 function save(daNuvem = false) {
   if (!daNuvem && typeof nuvemAgendar === 'function') nuvemAgendar();
+  if (typeof catalogoAgendar === 'function') catalogoAgendar();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try {
@@ -1026,6 +1027,9 @@ function viewMore() {
       <div class="btn-row"><button type="button" class="btn ghost" id="msgReset">Voltar ao padrão</button><button class="btn">Salvar</button></div>
     </form>
 
+    <div class="section-title">Catálogo online</div>
+    <div class="card stack" id="catCard">${catalogoCard(b)}</div>
+
     <div class="section-title">Relatórios</div>
     <a class="btn secondary block" href="#/relatorios">Abrir relatórios e planilhas</a>
 
@@ -1049,6 +1053,7 @@ function viewMore() {
 
   const sn = $('#syncNow'); if (sn) sn.onclick = async () => { sn.disabled = true; sn.textContent = 'Sincronizando…'; const ok = await nuvemSincronizar(); toast(ok ? '✔ Tudo salvo na nuvem' : 'Sem internet agora. Tentamos de novo sozinhos.'); viewMore(); };
   const lo = $('#logout'); if (lo) lo.onclick = () => nuvemSair();
+  ligarCatalogo(b);
   $('#renameF').onsubmit = (e) => { e.preventDefault(); const n = e.target.name.value.trim(); if (!n) return; b.name = n; save(); toast('Nome atualizado'); setHeader('Mais opções'); };
   $('#msgF').onsubmit = (e) => {
     e.preventDefault(); const f = e.target;
@@ -2729,6 +2734,101 @@ function pixPayload(b, valor) {
   const p = f('00', '01') + f('26', conta) + f('52', '0000') + f('53', '986') + (valor > 0 ? f('54', valor.toFixed(2)) : '')
     + f('58', 'BR') + f('59', pixTexto(b.name, 25) || 'LOJA') + f('60', pixTexto(b.cidade, 15) || 'BRASIL') + f('62', f('05', '***')) + '6304';
   return p + crc16(p);
+}
+// ---------- Catálogo online (página pública com pedido pelo WhatsApp) ----------
+const CATALOGO_URL = 'https://estocou.net.br/catalogo/?l=';
+function catalogoCfg(b) { b.catalogo = b.catalogo || { ativo: false, slug: '', whats: '', ocultos: [] }; if (!b.catalogo.slug) b.catalogo.slug = slug(b.name).replace(/^-+|-+$/g, '') || 'loja'; return b.catalogo; }
+const catalogoLink = (b) => CATALOGO_URL + catalogoCfg(b).slug;
+function catalogoDados(b) {
+  const cfg = catalogoCfg(b);
+  const produtos = productsOf(b.id).filter((p) => !cfg.ocultos.includes(p.id) && Number(p.price) > 0).map((p) => {
+    const cores = [];
+    variantsOf(p.id).filter((v) => v.qty > 0).forEach((v) => {
+      let c = cores.find((x) => x.nome === (v.color || '')); if (!c) cores.push(c = { nome: v.color || '', tamanhos: [] });
+      if (v.size && !c.tamanhos.includes(v.size)) c.tamanhos.push(v.size);
+      if (!v.size && !c.tamanhos.includes('Único')) c.tamanhos.push('Único');
+    });
+    return cores.length ? { id: p.id, nome: p.name, cat: p.category || '', preco: Number(p.price) || 0, desc: p.description || '', fotos: photosOf(p).slice(0, 3), cores } : null;
+  }).filter(Boolean).sort((x, y) => x.nome.localeCompare(y.nome));
+  return { v: 1, atualizado: new Date().toISOString(), loja: { nome: b.name, instagram: b.instagram || '', cidade: b.cidade || '', whats: cfg.whats || '' }, produtos };
+}
+function catalogoCard(b) {
+  const cfg = catalogoCfg(b);
+  if (!cfg.ativo) return `
+    <p style="margin:0"><b>Sua vitrine no celular da cliente.</b></p>
+    <p class="small muted" style="margin:0">Um link com as peças que têm em estoque, com fotos, preços, cores e tamanhos. A cliente escolhe e o pedido chega pronto no seu WhatsApp. O catálogo se atualiza sozinho quando você vende ou cadastra peças.</p>
+    <button class="btn block" id="catLigar">Criar meu catálogo</button>`;
+  const n = catalogoDados(b).produtos.length;
+  return `
+    <div class="row" style="gap:10px;align-items:center"><span class="pill ok" style="background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700">No ar</span><span class="small muted">${n} peça${n === 1 ? '' : 's'} no catálogo</span></div>
+    <label class="field" style="margin:0"><span>Link do catálogo</span>
+      <div class="input-with-btn"><input id="catLink" value="${esc(catalogoLink(b))}" readonly><button type="button" class="btn secondary" id="catCopiar">Copiar</button></div></label>
+    <label class="field" style="margin:0"><span>WhatsApp que recebe os pedidos</span><input id="catWhats" inputmode="tel" value="${esc(cfg.whats)}" placeholder="(11) 99999-9999"></label>
+    <div class="two"><button class="btn secondary" id="catVer">Ver como a cliente vê</button><button class="btn secondary" id="catPecas">Escolher peças</button></div>
+    <button class="btn block" id="catEnviar">Mandar o link no WhatsApp</button>
+    <button class="btn ghost block" id="catDesligar">Tirar o catálogo do ar</button>`;
+}
+function ligarCatalogo(b) {
+  const box = $('#catCard'); if (!box) return;
+  const redraw = () => { box.innerHTML = catalogoCard(b); ligarCatalogo(b); };
+  const cfg = catalogoCfg(b);
+  const on = (id, fn) => { const el = $('#' + id, box); if (el) el.onclick = fn; };
+  on('catLigar', async () => {
+    const bt = $('#catLigar', box); bt.disabled = true; bt.textContent = 'Criando…';
+    cfg.ativo = true;
+    const ok = await catalogoPublicar(b, true);
+    if (!ok) { cfg.ativo = false; bt.disabled = false; bt.textContent = 'Criar meu catálogo'; return toast('Sem internet agora. Tente de novo conectada.', 3500); }
+    save(); redraw(); toast('Catálogo criado 🎉');
+  });
+  on('catDesligar', async () => { if (!(await confirmSheet('Tirar o catálogo do ar?', 'O link para de mostrar as peças. Você pode ligar de novo quando quiser.', 'Tirar do ar'))) return; cfg.ativo = false; save(); catalogoPublicar(b, true); viewMore(); });
+  on('catCopiar', () => { (navigator.clipboard ? navigator.clipboard.writeText(catalogoLink(b)) : Promise.reject()).then(() => toast('Link copiado'), () => { $('#catLink', box).select(); }); });
+  on('catVer', () => { try { localStorage.setItem('estocou.catalogoPrevia', JSON.stringify(catalogoDados(b))); } catch (_) { return toast('Fotos demais para a prévia neste aparelho.'); } window.open(`../catalogo/?l=${encodeURIComponent(cfg.slug)}&previa=1`, '_blank'); });
+  on('catEnviar', () => {
+    const t = `Oi! 💛 Olha as novidades da ${b.name}: ${catalogoLink(b)}\nEscolha as peças e me mande o pedido por lá.`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(t)}`, '_blank');
+  });
+  on('catPecas', () => catalogoPecasSheet(b, redraw));
+  const w = $('#catWhats', box); if (w) w.onchange = () => { cfg.whats = w.value.trim(); save(); catalogoPublicar(b); toast('WhatsApp dos pedidos salvo'); };
+}
+function catalogoPecasSheet(b, depois) {
+  const cfg = catalogoCfg(b);
+  const lista = productsOf(b.id).slice().sort((x, y) => x.name.localeCompare(y.name));
+  openSheet(`<h3>Peças no catálogo</h3>
+    <p class="small muted" style="margin:0 0 10px">Peças sem estoque ou sem preço não aparecem, mesmo marcadas.</p>
+    <div class="list">${lista.map((p) => { const st = stockOf(p.id); const f = photosOf(p)[0];
+      return `<label class="row" style="gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)">
+        <input type="checkbox" data-pc="${esc(p.id)}" ${cfg.ocultos.includes(p.id) ? '' : 'checked'} style="width:22px;height:22px">
+        ${f ? `<img src="${esc(f)}" alt="" style="width:40px;height:50px;object-fit:cover;border-radius:8px">` : ''}
+        <span class="grow"><b>${esc(p.name)}</b><span class="small muted" style="display:block">${st ? st + ' em estoque' : 'sem estoque'} · ${money(p.price)}</span></span></label>`; }).join('')}</div>
+    <button class="btn block" id="pcOk" style="margin-top:14px">Salvar</button>`, (sh) => {
+    $('#pcOk', sh).onclick = () => {
+      cfg.ocultos = [...sh.querySelectorAll('[data-pc]')].filter((x) => !x.checked).map((x) => x.dataset.pc);
+      save(); catalogoPublicar(b); closeSheet(); depois(); toast('Catálogo atualizado');
+    };
+  });
+}
+// Publica a vitrine na nuvem (tabela pública "catalogos"); só envia quando algo mudou
+const catalogoUltimo = {};
+async function catalogoPublicar(b, forcar = false) {
+  if (typeof NUVEM === 'undefined' || !NUVEM.logado || !NUVEM.sb || !NUVEM.conta) return null;
+  const cfg = catalogoCfg(b);
+  if (!cfg.ativo && !cfg.publicado) return null;
+  const dados = catalogoDados(b);
+  const marca = JSON.stringify([cfg.ativo, cfg.slug, { ...dados, atualizado: '' }]);
+  if (!forcar && catalogoUltimo[b.id] === marca) return cfg.slug;
+  const { data, error } = await NUVEM.sb.rpc('publicar_catalogo', { p_conta: NUVEM.conta, p_brand: b.id, p_slug: cfg.slug, p_ativo: !!cfg.ativo, p_dados: dados });
+  if (error) { console.warn('catálogo', error); return null; }
+  catalogoUltimo[b.id] = marca;
+  if (data && (data !== cfg.slug || !cfg.publicado)) {
+    cfg.slug = data; cfg.publicado = true; save();
+    const li = $('#catLink'); if (li) li.value = catalogoLink(b);
+  }
+  return data;
+}
+let catalogoTimer = 0;
+function catalogoAgendar() {
+  clearTimeout(catalogoTimer);
+  catalogoTimer = setTimeout(() => { (S.brands || []).forEach((b) => { if (b.catalogo && (b.catalogo.ativo || b.catalogo.publicado)) catalogoPublicar(b); }); }, 8000);
 }
 function novoCodigoInterno() {
   for (;;) { const c = '2' + String(Math.floor(Math.random() * 1e11)).padStart(11, '0'); if (!findByBarcode(c)) return c; }
