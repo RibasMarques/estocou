@@ -1825,11 +1825,21 @@ async function openScanner(ctx = {}) {
   $('#scanOverlay').hidden = false;
   $('#manualCode').value = '';
   setScanMode(ctx.mode === 'in' ? 'in' : 'sell');
-  if (scanner) return; // câmera já está ligada
+  ligarCamera();
+}
+
+// Liga a câmera dentro do quadro "Escaneie o produto". Tocar no quadro tenta de novo.
+let cameraLigando = false;
+async function ligarCamera() {
+  if (scanner || cameraLigando) return; // já ligada ou ligando
+  const hint = $('#scanHint');
   if (!window.Html5Qrcode) {
-    $('#scanHint').textContent = 'Leitor indisponível (sem internet na primeira abertura). Digite o código abaixo.';
+    hint.textContent = 'Leitor indisponível (sem internet na primeira abertura). Digite o código abaixo.';
     return;
   }
+  cameraLigando = true;
+  $('#scanCard').classList.add('ligando');
+  hint.textContent = 'Ligando a câmera… Se o navegador perguntar, toque em Permitir.';
   try {
     const F = window.Html5QrcodeSupportedFormats;
     scanner = new Html5Qrcode('reader', {
@@ -1843,9 +1853,17 @@ async function openScanner(ctx = {}) {
       (text) => handleCode(text, 'camera'),
       () => {}
     );
+    if ($('#scanOverlay').hidden) { closeScanner(); return; } // fechou enquanto ligava
+    hint.textContent = scanCtx && scanCtx.mode === 'field' ? 'Aponte a câmera para o código de barras da etiqueta.'
+      : 'Aponte para o código de barras ou QR Code. Cada bipe soma 1; para outra peça igual, tire a etiqueta da câmera e aponte de novo.';
   } catch (err) {
-    scanner = null;
-    $('#scanHint').textContent = 'Não foi possível abrir a câmera. Permita o acesso à câmera nas configurações do navegador, ou digite o código abaixo.';
+    const s = scanner; scanner = null;
+    try { if (s) s.clear(); } catch (_) {}
+    $('#reader').innerHTML = '';
+    hint.textContent = 'Não foi possível abrir a câmera. Toque aqui para tentar de novo, permita a câmera no navegador ou digite o código abaixo.';
+  } finally {
+    cameraLigando = false;
+    $('#scanCard').classList.remove('ligando');
   }
 }
 
@@ -2546,6 +2564,8 @@ $('#finishIn').onclick = async () => {
   await closeScanner(); checkoutSheet();
 };
 $$('#modeToggle [data-mode]').forEach((b) => b.onclick = () => setScanMode(b.dataset.mode));
+$('#scanCard').onclick = () => { if (scanner) { toast('A câmera já está ligada: aponte para a etiqueta.'); return; } ligarCamera(); };
+$('#scanCard').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#scanCard').click(); } };
 $('#manualForm').onsubmit = (e) => { e.preventDefault(); handleCode($('#manualCode').value, 'manual'); $('#manualCode').value = ''; };
 
 // Leitor USB/Bluetooth (funciona como teclado): digita rápido e termina com Enter.
