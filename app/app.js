@@ -1013,7 +1013,10 @@ function viewMore() {
         <label class="field"><span>Instagram da loja</span><input name="instagram" value="${esc(b.instagram || '')}" placeholder="@minhaloja" autocapitalize="off"></label>
         <label class="field"><span>Chave Pix</span><input name="pix" value="${esc(b.pix || '')}" placeholder="CNPJ, e-mail ou celular"></label>
       </div>
-      <label class="field"><span>Prazo para troca (dias)</span><input name="trocaDias" type="number" min="0" inputmode="numeric" value="${trocaDias()}"></label>
+      <div class="two">
+        <label class="field"><span>Cidade da loja (vai no Pix)</span><input name="cidade" value="${esc(b.cidade || '')}" placeholder="Ex.: Curitiba"></label>
+        <label class="field"><span>Prazo para troca (dias)</span><input name="trocaDias" type="number" min="0" inputmode="numeric" value="${trocaDias()}"></label>
+      </div>
       <label class="row" style="gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" name="autoWa" ${b.autoWa !== false ? 'checked' : ''} style="width:20px;height:20px"><span>Abrir o WhatsApp com o agradecimento sozinho ao finalizar a venda</span></label>
       <label class="row" style="gap:10px;align-items:center;margin:0 0 14px"><input type="checkbox" name="autoEmail" ${b.autoEmail !== false ? 'checked' : ''} style="width:20px;height:20px"><span>Enviar o agradecimento por e-mail sozinho, quando a cliente tiver e-mail cadastrado</span></label>
       <label class="field"><span>E-mail para as clientes responderem</span><input name="replyEmail" type="email" value="${esc(b.replyEmail || '')}" placeholder="O e-mail da sua conta" autocapitalize="off"></label>
@@ -1049,7 +1052,7 @@ function viewMore() {
   $('#renameF').onsubmit = (e) => { e.preventDefault(); const n = e.target.name.value.trim(); if (!n) return; b.name = n; save(); toast('Nome atualizado'); setHeader('Mais opções'); };
   $('#msgF').onsubmit = (e) => {
     e.preventDefault(); const f = e.target;
-    b.instagram = f.instagram.value.trim(); b.pix = f.pix.value.trim(); b.trocaDias = Math.max(0, int(f.trocaDias.value)); b.autoWa = f.autoWa.checked; b.autoEmail = f.autoEmail.checked; b.replyEmail = f.replyEmail.value.trim();
+    b.instagram = f.instagram.value.trim(); b.pix = f.pix.value.trim(); b.cidade = f.cidade.value.trim(); b.trocaDias = Math.max(0, int(f.trocaDias.value)); b.autoWa = f.autoWa.checked; b.autoEmail = f.autoEmail.checked; b.replyEmail = f.replyEmail.value.trim();
     b.msgThanks = f.msgThanks.value.trim() === DEFAULT_THANKS.trim() ? '' : f.msgThanks.value;
     b.msgDebt = f.msgDebt.value.trim() === DEFAULT_DEBT.trim() ? '' : f.msgDebt.value;
     save(); toast('Mensagens salvas');
@@ -1379,8 +1382,37 @@ function checkoutSheet(opts = {}) {
         $('#entry', sh).oninput = upd;
       } else if (pay === 'credito') {
         box.innerHTML = `<label class="field" style="margin-top:14px"><span>Parcelas</span><select id="inst">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}×${i ? ' de ' + money(total() / (i + 1)) : ' (à vista)'}</option>`).join('')}</select></label>`;
+      } else if (pay === 'pix') {
+        const bb = brand();
+        box.innerHTML = bb.pix ? `<div class="pixbox">
+            <div class="pixqr" id="pixQr"><span class="small muted">Gerando QR Code…</span></div>
+            <div class="pixinfo">
+              <div class="small muted">Pix para a cliente pagar</div>
+              <b class="pixval" id="pixVal"></b>
+              <div class="small muted" style="word-break:break-all">Chave: ${esc(bb.pix)}</div>
+              <button type="button" class="btn secondary block" id="pixCopy">${ic('pix')} Copiar Pix copia e cola</button>
+            </div></div>
+          <p class="small muted" style="margin:8px 0 0">A cliente aponta a câmera do app do banco para o QR Code. Confirme a venda depois que o Pix cair.</p>`
+          : `<p class="small muted" style="margin:12px 0 0">Quer mostrar o QR Code do Pix com o valor da compra? <a href="#/mais">Cadastre a chave Pix da loja em Mais</a>.</p>`;
+        if (bb.pix) $('#pixCopy', sh).onclick = () => {
+          const code = pixPayload(bb, round2(total() - vale()));
+          (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => toast('Pix copia e cola copiado. Cole no WhatsApp da cliente.', 3000), () => toast('Não deu para copiar neste aparelho.'));
+        };
       } else box.innerHTML = '';
       upd();
+    };
+    let pixT = 0, pixLast = '';
+    const drawPix = () => {
+      const el = $('#pixQr', sh); if (!el) return;
+      const v = round2(total() - vale());
+      $('#pixVal', sh).textContent = money(v);
+      clearTimeout(pixT);
+      pixT = setTimeout(async () => {
+        const code = pixPayload(brand(), v);
+        if (code === pixLast && el.querySelector('svg')) return;
+        pixLast = code;
+        try { el.innerHTML = await qrSvg(code); } catch (_) { el.innerHTML = '<span class="small muted">Sem internet para gerar o QR Code. Use o copia e cola.</span>'; }
+      }, 250);
     };
     const upd = () => {
       const t = total();
@@ -1393,6 +1425,7 @@ function checkoutSheet(opts = {}) {
         const e = num($('#entry', sh).value);
         $('#confirmSale', sh).textContent = `Confirmar · fica devendo ${money(Math.max(0, t - vl - e))}`;
       } else $('#confirmSale', sh).textContent = vl ? `Confirmar · ${money(t - vl)} + crédito ${money(vl)}` : `Confirmar venda · ${money(t)}`;
+      if (pay === 'pix') drawPix();
     };
     $$('[data-pay]', sh).forEach((b) => b.onclick = () => { pay = b.dataset.pay; drawPay(); });
     $$('[data-qq]', sh).forEach((b) => b.onclick = () => {
@@ -2666,6 +2699,37 @@ function loadScript(src) {
   return new Promise((ok, err) => { if ([...document.scripts].some((x) => x.src === src)) return ok(); const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = err; document.head.appendChild(el); });
 }
 const QR_LIB = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+// ---------- Pix: QR Code com valor (padrão BR Code do Banco Central) ----------
+function cpfValido(d) {
+  if (!/^\d{11}$/.test(d) || /^(\d)\1+$/.test(d)) return false;
+  const dv = (n) => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === +d[9] && dv(10) === +d[10];
+}
+function pixChave(raw) {
+  const s = String(raw || '').trim(); if (!s) return '';
+  if (s.includes('@')) return s.toLowerCase();
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return s.toLowerCase();
+  const d = s.replace(/\D/g, '');
+  if (s.startsWith('+')) return '+' + d;
+  if (d.length === 14) return d; // CNPJ
+  if (d.length === 11 && (/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(s) || (/^\d+$/.test(s) && cpfValido(d)))) return d; // CPF
+  if (d.length === 10 || d.length === 11) return '+55' + d; // celular com DDD
+  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) return '+' + d;
+  return s;
+}
+const pixTexto = (t, max) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]/g, '').trim().toUpperCase().slice(0, max);
+function crc16(s) {
+  let c = 0xFFFF;
+  for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+  return c.toString(16).toUpperCase().padStart(4, '0');
+}
+function pixPayload(b, valor) {
+  const f = (id, v) => id + String(v.length).padStart(2, '0') + v;
+  const conta = f('00', 'br.gov.bcb.pix') + f('01', pixChave(b.pix));
+  const p = f('00', '01') + f('26', conta) + f('52', '0000') + f('53', '986') + (valor > 0 ? f('54', valor.toFixed(2)) : '')
+    + f('58', 'BR') + f('59', pixTexto(b.name, 25) || 'LOJA') + f('60', pixTexto(b.cidade, 15) || 'BRASIL') + f('62', f('05', '***')) + '6304';
+  return p + crc16(p);
+}
 function novoCodigoInterno() {
   for (;;) { const c = '2' + String(Math.floor(Math.random() * 1e11)).padStart(11, '0'); if (!findByBarcode(c)) return c; }
 }
