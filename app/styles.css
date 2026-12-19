@@ -845,3 +845,9 @@ body.scan-top #scanOverlay { z-index: 70; }
 .sc .scan-flash { background: var(--ac2); border: 1px solid color-mix(in srgb, var(--ac) 60%, transparent); }
 .sc .scan-flash.warn { background: var(--warn); border-color: transparent; }
 .sc-tile [hidden] { display: none; }
+.sc-scan { cursor: pointer; transition: transform .12s ease, box-shadow .2s ease; }
+.sc-scan:active { transform: scale(.985); }
+.sc-scan:hover { box-shadow: 0 0 36px var(--glow); }
+.sc-scan:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.sc-scan.ligando .sc-big { animation: scPulse 1s ease-in-out infinite; }
+@keyframes scPulse { 50% { opacity: .35; } }
