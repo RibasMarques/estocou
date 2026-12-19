@@ -2,8 +2,8 @@
 'use strict';
 
 const PLANOS = {
-  essencial: { nome: 'Essencial', mensal: 29.9, anual: 299, desc: 'Estoque, bipar, vendas, fotos e relatórios. 1 loja.' },
-  completo: { nome: 'Completo', mensal: 39.9, anual: 399, desc: 'Tudo do Essencial + clientes, fiado, mensagens e até 3 lojas.' },
+  essencial: { nome: 'Essencial', mensal: 39.9, anual: 399, desc: 'Estoque, bipar, vendas, fotos e relatórios. 1 loja.' },
+  completo: { nome: 'Completo', mensal: 49.9, anual: 499, desc: 'Tudo do Essencial + clientes, fiado, mensagens e até 3 lojas.' },
   fundador: { nome: 'Vitalício · lote fundador', unico: 997, desc: 'Plano Completo para sempre, pagando uma vez só. Só 30 vagas.' },
 };
 async function carregarPlano() {
@@ -46,7 +46,7 @@ const PLANO_QUER = 'estocou.planoQuer';
 (function lerPlanoDoSite() {
   const q = new URLSearchParams(location.search);
   const pk = q.get('plano');
-  if (!pk || !PLANOS[pk]) return;
+  if (!pk || !PLANOS[pk] || pk === 'fundador') return; // vitalício fora de venda por enquanto
   const periodo = pk === 'fundador' ? 'unico' : (q.get('periodo') === 'anual' ? 'anual' : 'mensal');
   try { localStorage.setItem(PLANO_QUER, JSON.stringify({ plano: pk, periodo })); } catch (_) {}
   history.replaceState(null, '', location.pathname + location.hash);
@@ -126,10 +126,6 @@ async function viewPlano() {
       <button class="pl-an-opt pl-go" data-pk="essencial" data-pp="anual"><small>Essencial anual</small><b>${money(PLANOS.essencial.anual)}<i>/ano</i></b><span>2 meses grátis</span></button>
       <button class="pl-an-opt pl-go" data-pk="completo" data-pp="anual"><small>Completo anual</small><b>${money(PLANOS.completo.anual)}<i>/ano</i></b><span>2 meses grátis</span></button>
     </div>
-    ${vagas !== null && atual !== 'fundador' ? `<div class="pl-fund">
-      <div><b>Vitalício · lote fundador</b><span>Plano Completo para sempre, pagando uma vez só: <b>${money(PLANOS.fundador.unico)}</b>. ${esgot ? 'Vagas esgotadas.' : `Restam ${vagas} vaga${vagas === 1 ? '' : 's'}.`}</span></div>
-      <button class="btn outline pl-go" data-pk="fundador" data-pp="unico" ${esgot ? 'disabled' : ''}>Quero ser fundadora</button>
-    </div>` : ''}
     <p class="small muted" style="text-align:center;margin:16px 0 0">Pagamento seguro pelo Asaas: Pix, boleto ou cartão. Dá para cancelar quando quiser.</p>`;
   $$('.pl-go').forEach((b) => (b.onclick = () => { planoEscolha = { plano: b.dataset.pk, periodo: b.dataset.pp }; pagamentoSheet(); }));
   if (planoAbrirPagamento) { planoAbrirPagamento = false; pagamentoSheet(); }
