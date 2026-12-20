@@ -912,3 +912,10 @@ body { font-variant-numeric: tabular-nums; }
 /* Sacola: botões de adicionar numa linha só */
 .cart-add .btn { display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; padding: 10px 12px; font-size: 15px; }
 .cart-add .btn .ic { margin: 0; }
+
+/* Logo Estocou (arquivo da marca) */
+.logo-estocou { display: block; width: auto; }
+.logo-estocou .lg-mark { fill: var(--primary); } .logo-estocou .lg-txt { fill: #2a1f27; }
+.sb-logo .logo-estocou { height: 28px; margin: 6px 4px; }
+.login-logo { background: none !important; width: auto !important; height: auto !important; }
+.login-logo img { display: block; height: 44px; width: auto; margin: 8px auto 20px; }

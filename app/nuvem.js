@@ -258,9 +258,8 @@ function viewLogin() {
   const criar = loginModo === 'criar';
   app.innerHTML = `
     <div class="login">
-      <div class="login-logo"><span>${ic('package')}</span></div>
-      <h1>Estocou</h1>
-      <p class="muted" style="text-align:center;margin-top:0">Estoque da loja no celular, salvo na nuvem.</p>
+      <div class="login-logo"><img src="logo-estocou.svg" alt="Estocou"></div>
+            <p class="muted" style="text-align:center;margin-top:0">Estoque da loja no celular, salvo na nuvem.</p>
       <div class="chips" style="justify-content:center;margin:14px 0">
         <button class="chip big ${!criar ? 'active' : ''}" data-lm="entrar">Entrar</button>
         <button class="chip big ${criar ? 'active' : ''}" data-lm="criar">Criar conta grátis</button>
