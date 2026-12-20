@@ -210,8 +210,8 @@ function setPhotos(p, arr) { p.photos = arr.slice(0, MAX_FOTOS); p.photo = p.pho
 function bindPhotoStrip(box, list, onChange, big = false) {
   const draw = () => {
     box.innerHTML = `<div class="photo-strip${big ? ' big' : ''}">${list.map((ph, i) => `<div class="ph"><img src="${ph}" alt="Foto ${i + 1}">${i === 0 ? `<span class="cap">${big ? 'Principal' : 'Capa'}</span>` : ''}<button type="button" data-rmph="${i}" aria-label="Remover foto">×</button></div>`).join('')}
-      ${list.length < MAX_FOTOS ? `<label class="ph add">${big ? ic('camera') : '📷'}<small>${list.length ? '+ Foto' : 'Tirar foto'}</small><input type="file" accept="image/*" capture="environment" data-addph hidden></label>
-      <label class="ph add">${big ? ic('imagePlus') : '🖼️'}<small>${big ? 'Adicionar da galeria' : 'Galeria'}</small><input type="file" accept="image/*" multiple data-addph hidden></label>` : ''}</div>`;
+      ${list.length < MAX_FOTOS ? `<label class="ph add">${ic('camera')}<small>${list.length ? '+ Foto' : 'Tirar foto'}</small><input type="file" accept="image/*" capture="environment" data-addph hidden></label>
+      <label class="ph add">${ic('imagePlus')}<small>${big ? 'Adicionar da galeria' : 'Galeria'}</small><input type="file" accept="image/*" multiple data-addph hidden></label>` : ''}</div>`;
     $$('[data-rmph]', box).forEach((b) => b.onclick = () => { list.splice(+b.dataset.rmph, 1); draw(); onChange && onChange(); });
     $$('[data-addph]', box).forEach((inp) => inp.onchange = async (e) => {
       const files = [...e.target.files].slice(0, MAX_FOTOS - list.length);
@@ -242,7 +242,7 @@ function offerDraft() {
   if (d.owner && S.sync && S.sync.owner && d.owner !== S.sync.owner) return;
   if (!S.brands.some((b) => b.id === d.brandId)) return;
   const nome = (d.kind === 'quick' ? d.name : d.fields && d.fields.name) || '';
-  openSheet(`<h3>📝 Cadastro em andamento</h3>
+  openSheet(`<h3>Cadastro em andamento</h3>
     <p class="muted">Você estava cadastrando ${nome ? `<b>${esc(nome)}</b>` : 'uma peça'} e ainda não salvou. Está tudo guardado aqui.</p>
     <button class="btn big block" id="drOk">Continuar de onde parei</button>
     <button class="btn ghost block" style="margin-top:8px" id="drNo">Descartar</button>`, (sh) => {
@@ -370,7 +370,7 @@ function viewBrands() {
   $('#brandName').textContent = 'Escolha ou cadastre uma marca';
   // Conta recém-conectada neste aparelho: espera baixar as lojas antes de oferecer criar uma nova
   if (typeof NUVEM !== 'undefined' && NUVEM.logado && !S.brands.length && !(S.sync && S.sync.baixou)) {
-    app.innerHTML = '<div class="empty"><span class="big-emoji">☁️</span>Baixando os dados da sua conta…<br><span class="small muted">Só um instante.</span></div>';
+    app.innerHTML = '<div class="empty">Baixando os dados da sua conta…<br><span class="small muted">Só um instante.</span></div>';
     return;
   }
   const items = S.brands.map((b) => {
@@ -382,7 +382,7 @@ function viewBrands() {
       <span class="muted">›</span></button>`;
   }).join('');
   app.innerHTML = `
-    ${S.brands.length ? `<div class="list">${items}</div>` : `<div class="empty"><span class="big-emoji">👗</span>Nenhuma marca ainda.<br>Cadastre a primeira para começar o inventário.</div>`}
+    ${S.brands.length ? `<div class="list">${items}</div>` : `<div class="empty"><span class="big-emoji">${ic('shirt')}</span>Nenhuma marca ainda.<br>Cadastre a primeira para começar o inventário.</div>`}
     <div class="section-title">Nova marca</div>
     <form class="card" id="newBrand">
       <label class="field"><span>Nome da marca / loja</span><input name="name" required placeholder="Ex.: Minha Loja"></label>
@@ -401,7 +401,7 @@ function viewBrands() {
 
 // ---------- Tela: Início ----------
 function viewHome() {
-  setHeader('Visão geral', { sub: 'Bem-vinda de volta! Veja o resumo da sua loja.' });
+  setHeader('Visão geral', { sub: (() => { const d = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); return d[0].toUpperCase() + d.slice(1); })() });
   const ps = productsOf();
   const pids = new Set(ps.map((p) => p.id));
   const vs = S.variants.filter((v) => pids.has(v.productId));
@@ -442,8 +442,7 @@ function viewHome() {
     <section class="panel">
       <div class="panel-head"><h3>Resumo da loja</h3><span class="pill-soft">Hoje</span></div>
       <div class="stats">
-        <div class="stat"><span class="st-ico">${ic('bag')}</span><div><span>Peças vendidas hoje</span><b>${soldPieces}</b></div></div>
-        <div class="stat"><span class="st-ico">${ic('wallet')}</span><div><span>Vendido hoje</span><b>${money(soldValue)}</b></div></div>
+        <div class="stat hero"><span class="st-ico">${ic('wallet')}</span><div><span>Vendido hoje</span><b>${money(soldValue)}</b><small>${soldPieces} peça${soldPieces == 1 ? '' : 's'} vendida${soldPieces == 1 ? '' : 's'} hoje</small></div></div>
         <a class="stat" href="#/produtos"><span class="st-ico">${ic('package')}</span><div><span>Peças em estoque</span><b>${pieces}</b></div></a>
         <div class="stat"><span class="st-ico">${ic('coins')}</span><div><span>Valor do estoque</span><b>${money(value)}</b></div></div>
         <a class="stat" href="#/produtos"><span class="st-ico">${ic('packageX')}</span><div><span>Variações esgotadas</span><b>${zero.length}</b></div></a>
@@ -482,7 +481,7 @@ function viewProducts() {
   const cats = [...new Set(productsOf().map((p) => p.category).filter(Boolean))].sort();
   app.innerHTML = `
     <div class="search">
-      <input id="q" type="search" placeholder="Buscar: nome, cor, tamanho, zíper, touca, estampada…" value="${esc(prodFilter.q)}">
+      <input id="q" type="search" placeholder="Buscar peça, cor ou código" value="${esc(prodFilter.q)}">
       <div class="chips" style="margin-top:8px">
         ${[['todos', 'Todos'], ['estoque', 'Em estoque'], ['baixo', 'Estoque baixo'], ['esgotado', 'Esgotados']].map(([k, l]) => `<button class="chip ${prodFilter.tab === k ? 'active' : ''}" data-tab="${k}">${l}</button>`).join('')}
       </div>
@@ -512,7 +511,7 @@ function viewProducts() {
         <div class="small muted ellipsis">${colors.map(swatch).join('')} ${sizes.join(' · ')}</div>
         <div class="small muted">${money(p.price)} · ${stockOf(p.id)} un.</div></div>
         ${st.label !== 'Em estoque' ? `<span class="badge ${st.cls}">${esc(st.label)}</span>` : ''}</a>`;
-    }).join('')}</div>` : `<div class="empty"><span class="big-emoji">🔎</span>${productsOf().length ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado ainda.'}</div>`;
+    }).join('')}</div>` : `<div class="empty"><span class="big-emoji">${ic('package')}</span>${productsOf().length ? 'Nenhum produto encontrado.' : 'Nenhum produto cadastrado ainda.'}</div>`;
   };
   draw();
   $('#q').oninput = (e) => { prodFilter.q = e.target.value; draw(); };
@@ -561,7 +560,7 @@ function viewProduct(id) {
       <p class="muted small" style="margin:6px 0 0">${stockOf(p.id)} peça${stockOf(p.id) === 1 ? '' : 's'} em estoque · ${sold} vendida${sold === 1 ? '' : 's'} no total</p>
       ${p.category || (p.tags || []).length ? `<div class="chips wrap tagview">${p.category ? `<span class="chip type">${esc(p.category)}</span>` : ''}${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
       ${p.description ? `<p class="small" style="white-space:pre-line">${esc(p.description)}</p>` : ''}
-      ${p.audio ? `<div class="small muted">🎤 Descrição em áudio</div><audio controls src="${p.audio}" style="width:100%"></audio>` : ''}
+      ${p.audio ? `<div class="small muted">Descrição em áudio</div><audio controls src="${p.audio}" style="width:100%"></audio>` : ''}
     </div>
     ${p.quick ? `<a class="alert warn" style="display:block;text-decoration:none" href="#/form/${p.id}">Cadastro rápido. <b>Toque aqui para completar</b> com ${p.photo ? '' : 'foto, '}fornecedor, custo e outros detalhes quando tiver tempo.</a>` : ''}
     <div class="section-title">Grade de estoque (cor × tamanho)</div>
@@ -582,7 +581,7 @@ function viewProduct(id) {
     <div class="section-title">Detalhes</div>
     <div class="card small">${info.map(([k, v]) => `<div class="row between" style="padding:4px 0"><span class="muted">${k}</span><span>${esc(v)}</span></div>`).join('')}</div>
     <div class="btn-row" style="margin-top:14px">
-      <button class="btn secondary" id="qrLabels">🏷️ Etiquetas QR</button>
+      <button class="btn secondary" id="qrLabels">${ic('qr')} Etiquetas QR</button>
       <a class="btn secondary" href="#/form/${p.id}">Editar produto</a>
       <button class="btn danger" id="delProd">Excluir</button>
     </div>`;
@@ -627,7 +626,7 @@ function showSellSheet(v, { fromScan = false } = {}) {
     ${v.qty > 0 ? `
       <div class="stepper"><button id="minus" aria-label="Menos">−</button><output id="qty">1</output><button id="plus" aria-label="Mais">+</button></div>
       <label class="field"><span>Preço unitário (pode dar desconto)</span><input id="price" inputmode="decimal" value="${(p.price || 0).toFixed(2).replace('.', ',')}"></label>
-      <button class="btn sell big block" id="confirmSell">🛍 Pôr na sacola · <span id="tot"></span></button>
+      <button class="btn sell big block" id="confirmSell">Pôr na sacola · <span id="tot"></span></button>
       ${cartCount() ? `<p class="small muted" style="text-align:center;margin:6px 0 0">Já tem ${cartCount()} peça${cartCount() > 1 ? 's' : ''} na sacola.</p>` : ''}` : ''}
     ${others.length ? `<div class="section-title">Outras cores / tamanhos deste modelo</div>
       <div class="list">${others.map((o) => `<button class="list-item" data-other="${o.id}">
@@ -997,17 +996,17 @@ function viewSales() {
         <div class="grow">
           <div class="ellipsis"><strong>${esc(m.snap.name)}</strong></div>
           <div class="small muted">${swatch(m.snap.color)}${esc(m.snap.color || '—')} · Tam. ${esc(m.snap.size || '—')} · ${fmtDate(m.date)}</div>
-          ${m.customerId && getCustomer(m.customerId) ? `<div class="small"><a href="#/cliente/${m.customerId}">👤 ${esc(getCustomer(m.customerId).name)}</a>${m.payment ? ` · ${PAY[m.payment] || ''}` : ''}</div>` : m.note ? `<div class="small muted">${esc(m.note)}</div>` : ''}
-          ${m.type === 'venda' && !m.reversed && trocaDias() ? `<div class="small ${trocaAte(m) < new Date() ? 'muted' : ''}">🔄 ${trocaAte(m) < new Date() ? 'prazo de troca vencido' : `troca até ${fmtDay(trocaAte(m).toISOString())}`}</div>` : ''}
+          ${m.customerId && getCustomer(m.customerId) ? `<div class="small"><a href="#/cliente/${m.customerId}">${esc(getCustomer(m.customerId).name)}</a>${m.payment ? ` · ${PAY[m.payment] || ''}` : ''}</div>` : m.note ? `<div class="small muted">${esc(m.note)}</div>` : ''}
+          ${m.type === 'venda' && !m.reversed && trocaDias() ? `<div class="small ${trocaAte(m) < new Date() ? 'muted' : ''}">${trocaAte(m) < new Date() ? 'prazo de troca vencido' : `troca até ${fmtDay(trocaAte(m).toISOString())}`}</div>` : ''}
         </div>
         <div style="text-align:right">
           <span class="badge ${m.type === 'venda' ? '' : m.type === 'ajuste' ? 'warn' : 'neutral'}">${label[m.type]} ${m.type === 'ajuste' && m.qty > 0 ? '+' : ''}${m.qty}</span>
           ${m.type === 'venda' ? `<div class="small">${money(m.qty * m.unitPrice)}</div>` : ''}
-          ${m.type === 'venda' && !m.reversed && m.pending ? `<button class="btn sell" style="padding:4px 8px;font-size:12px;margin-top:4px" data-pend="${m.id}">⚡ Conferir</button>` : ''}
-          ${m.type === 'venda' && !m.reversed ? `<button class="btn secondary" style="padding:4px 8px;font-size:12px;margin-top:4px" data-troca="${m.id}">🔄 Trocar</button>` : ''}
+          ${m.type === 'venda' && !m.reversed && m.pending ? `<button class="btn sell" style="padding:4px 8px;font-size:12px;margin-top:4px" data-pend="${m.id}">Conferir</button>` : ''}
+          ${m.type === 'venda' && !m.reversed ? `<button class="btn secondary" style="padding:4px 8px;font-size:12px;margin-top:4px" data-troca="${m.id}">Trocar</button>` : ''}
           ${m.type === 'venda' && !m.reversed ? `<button class="btn ghost" style="padding:4px 8px;font-size:12px;margin-top:4px" data-rev="${m.id}">Desfazer</button>` : ''}
         </div>
-      </div>`).join('')}</div>` : '<div class="empty"><span class="big-emoji">🧾</span>Nada registrado neste período.</div>'}`;
+      </div>`).join('')}</div>` : '<div class="empty">Nada registrado neste período.</div>'}`;
   $$('[data-p]').forEach((b) => b.onclick = () => { salesFilter.period = b.dataset.p; viewSales(); });
   $$('[data-t]').forEach((b) => b.onclick = () => { salesFilter.type = b.dataset.t; viewSales(); });
   $$('[data-pend]').forEach((b) => b.onclick = () => conferirSheet(S.moves.find((x) => x.id === b.dataset.pend)));
@@ -1062,7 +1061,7 @@ function viewMore() {
 
     <div class="section-title">Conta</div>
     <div class="card stack">
-      ${NUVEM.logado ? '<a class="btn block" href="#/plano">💳 Meu plano e pagamento</a>' : ''}
+      ${NUVEM.logado ? '<a class="btn block" href="#/plano">Meu plano e pagamento</a>' : ''}
       <p class="small" style="margin:0">${NUVEM.logado ? `Conectada como <b>${esc((NUVEM.user && NUVEM.user.email) || (S.sync && S.sync.email) || '')}</b>.<br><span class="muted">${NUVEM.estado === 'offline' ? 'Sem internet agora: o que você fizer fica no aparelho e vai para a nuvem quando a internet voltar.' : 'Tudo fica salvo na nuvem. Entre com o mesmo e-mail em outro celular para ver o mesmo estoque.'}</span>` : 'Não conectada.'}</p>
       ${NUVEM.logado ? '<button class="btn secondary block" id="syncNow">Sincronizar agora</button><button class="btn ghost block" id="logout">Sair da conta</button>' : ''}
     </div>
@@ -1078,7 +1077,7 @@ function viewMore() {
     <button class="btn danger block" id="delBrand">Excluir esta marca e todo o seu estoque</button>
     <p class="small muted" style="text-align:center;margin-top:24px">Estocou</p>`;
 
-  const sn = $('#syncNow'); if (sn) sn.onclick = async () => { sn.disabled = true; sn.textContent = 'Sincronizando…'; const ok = await nuvemSincronizar(); toast(ok ? '✔ Tudo salvo na nuvem' : 'Sem internet agora. Tentamos de novo sozinhos.'); viewMore(); };
+  const sn = $('#syncNow'); if (sn) sn.onclick = async () => { sn.disabled = true; sn.textContent = 'Sincronizando…'; const ok = await nuvemSincronizar(); toast(ok ? 'Tudo salvo na nuvem' : 'Sem internet agora. Tentamos de novo sozinhos.'); viewMore(); };
   const lo = $('#logout'); if (lo) lo.onclick = () => nuvemSair();
   $('#renameF').onsubmit = (e) => { e.preventDefault(); const n = e.target.name.value.trim(); if (!n) return; b.name = n; save(); toast('Nome atualizado'); setHeader('Mais opções'); };
   $('#msgF').onsubmit = (e) => {
@@ -1268,7 +1267,7 @@ async function emailAutomatico(c, sale) {
     } });
     if (error || !data || !data.ok) { falhou(); return false; }
     sale.emailSent = new Date().toISOString(); c.lastThanks = sale.emailSent; save();
-    const el = document.getElementById('mailAuto'); if (el) el.innerHTML = `✉️ Agradecimento enviado por e-mail para <b>${esc(c.email.trim())}</b>`;
+    const el = document.getElementById('mailAuto'); if (el) el.innerHTML = `Agradecimento enviado por e-mail para <b>${esc(c.email.trim())}</b>`;
     return true;
   } catch (_) { falhou(); return false; }
 }
@@ -1276,8 +1275,8 @@ function falhou() { const el = document.getElementById('mailAuto'); if (el) el.t
 // Botões de envio: WhatsApp e/ou e-mail, conforme o que a cliente tem cadastrado
 function sendButtons(c, id, label, big = false) {
   const b = [];
-  if (c.phone) b.push(`<button class="btn wa ${big ? 'big' : ''}" id="${id}Wa">💬 ${label} no WhatsApp</button>`);
-  if (validEmail(c.email)) b.push(`<button class="btn mail ${big ? 'big' : ''}" id="${id}Mail">✉️ ${label} por e-mail</button>`);
+  if (c.phone) b.push(`<button class="btn wa ${big ? 'big' : ''}" id="${id}Wa">${ic('chat')} ${label} no WhatsApp</button>`);
+  if (validEmail(c.email)) b.push(`<button class="btn mail ${big ? 'big' : ''}" id="${id}Mail">${ic('mail')} ${label} por e-mail</button>`);
   return b.length ? `<div class="stack-btns">${b.join('')}</div>` : '';
 }
 function bindSend(root, c, id, subject, textFn, onSent) {
@@ -1336,7 +1335,7 @@ function drawCartBar() {
   const n = brand() ? cartCount() : 0;
   bar.hidden = !n;
   document.body.classList.toggle('has-cart', !!n);
-  if (n) bar.innerHTML = `<span>🛍 Sacola: <b>${n}</b> peça${n > 1 ? 's' : ''} · <b>${money(cartSubtotal())}</b></span><span class="go">Finalizar ›</span>`;
+  if (n) bar.innerHTML = `<span>${ic('bag')} Sacola: <b>${n}</b> peça${n > 1 ? 's' : ''} · <b>${money(cartSubtotal())}</b></span><span class="go">Finalizar ›</span>`;
 }
 
 function checkoutSheet(opts = {}) {
@@ -1364,7 +1363,7 @@ function checkoutSheet(opts = {}) {
           <b class="vprice">${money(it.qty * it.price)}</b>
           <button type="button" class="vrm" data-rm="${i}" aria-label="Tirar da sacola">${ic('x')}</button></div>`;
       }).join('')}</div>
-      <div class="two" style="margin-top:12px"><button class="btn secondary" id="addMore">${ic('scan')} Bipar outra peça</button><button class="btn secondary" id="addQuick">${ic('zap')} Peça sem etiqueta</button></div>
+      <div class="two cart-add" style="margin-top:12px"><button class="btn secondary" id="addMore">${ic('scan')} Bipar outra</button><button class="btn secondary" id="addQuick">${ic('zap')} Sem etiqueta</button></div>
     </section>
 
     <section class="vstep">
@@ -1549,10 +1548,10 @@ function saleDoneSheet(sale) {
   const pcs = sale.items.map((id) => S.moves.find((m) => m.id === id)).filter(Boolean).reduce((a, m) => a + m.qty, 0);
   const bal = balanceOf(sale);
   openSheet(`
-    <div class="done-check">✔</div>
+    <div class="done-check">${ic('check')}</div>
     <h2 style="text-align:center">Venda registrada!</h2>
     <p class="center muted" style="text-align:center">${pcs} peça${pcs > 1 ? 's' : ''} · <b>${money(sale.total)}</b> · ${PAY[sale.payment]}${sale.discount ? ` · desconto ${money(sale.discount)}` : ''}</p>
-    ${trocaDias() ? `<p class="small" style="text-align:center;margin:0 0 10px">🔄 Troca até <b>${fmtDay(new Date(Date.now() + trocaDias() * 864e5).toISOString())}</b></p>` : ''}
+    ${trocaDias() ? `<p class="small" style="text-align:center;margin:0 0 10px">Troca até <b>${fmtDay(new Date(Date.now() + trocaDias() * 864e5).toISOString())}</b></p>` : ''}
     ${bal ? `<div class="alert warn">${esc(c.name)} fica devendo <b>${money(bal)}</b>${sale.dueDate ? ` até ${fmtDay(sale.dueDate + 'T12:00:00')}` : ''}.</div>` : ''}
     ${c && validEmail(c.email) && brand().autoEmail !== false && NUVEM.logado && NUVEM.sb ? `<p class="small" id="mailAuto" style="text-align:center;margin:0 0 10px">✉️ Enviando o agradecimento por e-mail…</p>` : ''}
     ${c ? (sendButtons(c, 'thanks', 'Mandar agradecimento', true) ? `
@@ -1653,9 +1652,9 @@ function viewCustomers() {
       const ms = customerMoves(c.id); const spent = ms.reduce((a, m) => a + m.qty * m.unitPrice, 0); const d = debtOf(c.id);
       return `<a class="list-item" href="#/cliente/${c.id}"><div class="thumb">${esc(initials(c.name))}</div>
         <div class="grow"><div class="ellipsis"><strong>${esc(c.name)}</strong></div>
-          <div class="small muted">${ms.reduce((a, m) => a + m.qty, 0)} peças · ${money(spent)}${c.size ? ` · usa ${esc(c.size)}` : ''}</div></div>
+          <div class="small muted">${(() => { const n = ms.reduce((a, m) => a + m.qty, 0); return n ? `${n} peça${n > 1 ? 's' : ''} · ${money(spent)}` : 'Ainda não comprou'; })()}${c.size ? ` · usa ${esc(c.size)}` : ''}</div></div>
         ${d ? `<span class="badge ${salesOf(c.id).some(isOverdue) ? 'bad' : 'warn'}">deve ${money(d)}</span>` : ''}</a>`;
-    }).join('')}</div>` : `<div class="empty"><span class="big-emoji">👥</span>${customersOf().length ? 'Nenhuma cliente encontrada.' : 'Nenhuma cliente cadastrada ainda.<br>Cadastre na hora da venda ou aqui.'}</div>`;
+    }).join('')}</div>` : `<div class="empty"><span class="big-emoji">${ic('users')}</span>${customersOf().length ? 'Nenhuma cliente encontrada' : 'Nenhuma cliente cadastrada ainda.<br>Cadastre na hora da venda ou aqui.'}</div>`;
   };
   draw();
   $('#cq').oninput = (e) => { custFilter.q = e.target.value; draw(); };
@@ -1692,13 +1691,13 @@ function viewCustomer(id) {
     <div class="card">
       <div class="row"><div class="thumb">${esc(initials(c.name))}</div>
         <div class="grow"><h2>${esc(c.name)}</h2>
-          <div class="small muted">${[c.phone, c.email, c.instagram, c.size ? `usa ${c.size}` : '', c.shoe ? `calça ${c.shoe}` : '', c.birthday ? `🎂 ${c.birthday}` : ''].filter(Boolean).map(esc).join(' · ') || 'sem contato'}</div></div></div>
-      ${c.notes ? `<p class="small" style="margin:10px 0 0">📝 ${esc(c.notes)}</p>` : ''}
-      ${c.credito > 0 ? `<div class="alert ok" style="margin:10px 0 0">💛 Crédito na loja: <b>${money(c.credito)}</b>. Aparece para usar na próxima compra dela.</div>` : ''}
+          <div class="small muted">${[c.phone, c.email, c.instagram, c.size ? `usa ${c.size}` : '', c.shoe ? `calça ${c.shoe}` : '', c.birthday ? `aniv. ${c.birthday}` : ''].filter(Boolean).map(esc).join(' · ') || 'sem contato'}</div></div></div>
+      ${c.notes ? `<p class="small" style="margin:10px 0 0">${esc(c.notes)}</p>` : ''}
+      ${c.credito > 0 ? `<div class="alert ok" style="margin:10px 0 0">Crédito na loja: <b>${money(c.credito)}</b>. Aparece para usar na próxima compra dela.</div>` : ''}
       ${condHistoricoHTML(c.id)}
       <div class="btn-row compact" style="margin-top:12px">
-        ${c.phone ? `<button class="btn wa" id="chat">💬 WhatsApp</button>` : ''}
-        ${validEmail(c.email) ? `<button class="btn mail" id="mailC">✉️ E-mail</button>` : ''}
+        ${c.phone ? `<button class="btn wa" id="chat">${ic('chat')} WhatsApp</button>` : ''}
+        ${validEmail(c.email) ? `<button class="btn mail" id="mailC">${ic('mail')} E-mail</button>` : ''}
         <button class="btn secondary" id="editC">Editar</button>
       </div>
     </div>
@@ -1736,7 +1735,7 @@ function viewCustomer(id) {
             <div class="grow"><div class="ellipsis"><b>${esc(m.snap.name)}</b></div>
               <div class="small muted">${swatch(m.snap.color)}${esc(m.snap.color || '—')} · Tam. ${esc(m.snap.size || '—')}${m.qty > 1 ? ` · ${m.qty} un.` : ''}</div></div>
             <span class="small"><b>${money(m.qty * m.unitPrice)}</b></span></a>`; }).join('')}</div>`).join('')}`
-    : '<div class="empty"><span class="big-emoji">🛍</span>Nenhuma compra registrada ainda.</div>'}
+    : '<div class="empty"><span class="big-emoji">' + ic('bag') + '</span>Nenhuma compra registrada ainda</div>'}
     <button class="btn danger block" style="margin-top:20px" id="delC">Excluir cliente</button>`;
 
   const chat = $('#chat'); if (chat) chat.onclick = () => openWhatsApp(c.phone, `Oi, ${firstName(c.name)}! Aqui é da ${brand().name} 😊`);
@@ -1776,7 +1775,7 @@ function payDebtSheet(c) {
       });
       save(); closeSheet();
       const rest = debtOf(c.id);
-      toast(rest ? `Pagamento de ${money(paidNow)} registrado. Ainda deve ${money(rest)}.` : `✔ Tudo pago! ${firstName(c.name)} não deve mais nada.`, 3500);
+      toast(rest ? `Pagamento de ${money(paidNow)} registrado. Ainda deve ${money(rest)}.` : `Tudo pago. ${firstName(c.name)} não deve mais nada.`, 3500);
       viewCustomer(c.id);
     };
   });
@@ -1881,7 +1880,7 @@ async function finishEntrada() {
   const total = entradaLog.reduce((a, e) => a + logCount(e), 0);
   entradaLog = [];
   await closeScanner();
-  if (total) toast(`✔ Entrada concluída: ${total} peça${total > 1 ? 's' : ''} somada${total > 1 ? 's' : ''} ao estoque`, 3000);
+  if (total) toast(`Entrada concluída: ${total} peça${total > 1 ? 's' : ''} somada${total > 1 ? 's' : ''} ao estoque`, 3000);
   render();
 }
 
@@ -1946,7 +1945,7 @@ function addVendaScan(v) {
   }
   beep(); vibrate();
   fl.className = 'scan-flash'; fl.hidden = false;
-  fl.innerHTML = `✔ ${esc(p.name)} — ${esc(v.color || '—')} · ${esc(v.size || '—')} · ${money(p.price || 0)}`;
+  fl.innerHTML = `${esc(p.name)} — ${esc(v.color || '—')} · ${esc(v.size || '—')} · ${money(p.price || 0)}`;
   void fl.offsetWidth;
   drawEntradaLog();
 }
@@ -1974,7 +1973,7 @@ function addEntrada(v, qty, note = 'Entrada por bipe') {
   e.moveIds.push(m.id);
   const fl = $('#scanFlash');
   fl.className = 'scan-flash'; fl.hidden = false;
-  fl.innerHTML = `✔ +${qty} ${esc(p.name)} — ${esc(v.color || '—')} · ${esc(v.size || '—')}<br><small>Agora: ${v.qty} em estoque</small>`;
+  fl.innerHTML = `+${qty} ${esc(p.name)} — ${esc(v.color || '—')} · ${esc(v.size || '—')}<br><small>Agora: ${v.qty} em estoque</small>`;
   void fl.offsetWidth; // reinicia a animação
   drawEntradaLog();
 }
@@ -2139,7 +2138,7 @@ function detailsHTML({ type = '', tags = [], description = '', audio = '', withT
     <label class="field"><span>Descrição</span>
       <textarea data-desc rows="2" placeholder="Fale ou escreva detalhes da peça">${esc(description)}</textarea></label>
     <div class="voice">
-      <button type="button" class="btn secondary block" data-voice>🎤 Descrever por voz</button>
+      <button type="button" class="btn secondary block" data-voice>Descrever por voz</button>
       <p class="small muted" data-voice-status hidden></p>
       <div data-audio-box ${audio ? '' : 'hidden'}>${audio ? `<audio controls src="${audio}"></audio><button type="button" class="btn ghost" data-audio-rm>Apagar áudio</button>` : ''}</div>
     </div>`;
@@ -2201,7 +2200,7 @@ function setupVoice(root, desc, st, onAudio) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, recorder = null, chunks = [];
   const say = (t) => { status.hidden = !t; status.textContent = t; };
-  const stopUI = () => { btn.textContent = '🎤 Descrever por voz'; btn.classList.remove('rec'); };
+  const stopUI = () => { btn.textContent = 'Descrever por voz'; btn.classList.remove('rec'); };
 
   btn.onclick = async () => {
     // parar o que estiver gravando
@@ -2225,7 +2224,7 @@ function setupVoice(root, desc, st, onAudio) {
       rec.onerror = (e) => {
         say(e.error === 'not-allowed' ? 'Permita o uso do microfone nas configurações do navegador.' : 'Não entendi. Tente de novo, falando perto do celular.');
       };
-      rec.onend = () => { rec = null; stopUI(); if (!status.textContent.startsWith('Permita')) say(desc.value ? 'Pronto! Confira o texto acima.' : ''); };
+      rec.onend = () => { rec = null; stopUI(); if (!status.textContent.startsWith('Permita')) say(desc.value ? 'Pronto. Confira o texto acima' : ''); };
       try {
         rec.start();
         btn.textContent = '⏹ Parar'; btn.classList.add('rec');
@@ -2351,7 +2350,7 @@ function notFoundSheet(code, mode, draft = null) {
     <form id="quickF">
       <span class="flabel">Fotos da peça <small class="muted">(opcional, até ${MAX_FOTOS})</small></span>
       <div id="qPhotos" style="margin-bottom:12px"></div>
-      ${/^https?:\/\//i.test(code) ? '<p class="small muted" id="qrFotoMsg" style="margin:-6px 0 10px">🔎 Buscando a foto do QR code…</p>' : ''}
+      ${/^https?:\/\//i.test(code) ? '<p class="small muted" id="qrFotoMsg" style="margin:-6px 0 10px">Buscando a foto do QR code…</p>' : ''}
       <label class="field"><span>Nome da peça</span>
         <textarea name="name" required rows="1" class="autogrow" placeholder="Ex.: Blusa canelada" autocomplete="off" autocapitalize="sentences"></textarea>
         ${names.length ? `<div class="chips" id="nameSugg" hidden></div>` : ''}
@@ -2368,14 +2367,14 @@ function notFoundSheet(code, mode, draft = null) {
       <details class="more"><summary>+ Detalhes da peça <small>tipo, botão, zíper, touca, estampa, descrição por voz…</small></summary>
         ${detailsHTML({ withType: true })}
       </details>
-      ${mode === 'in' ? '<button class="btn big block ok" value="in">✔ Salvar e somar +1</button>'
-        : `<button class="btn big block ok" value="so">✔ Só salvar (cadastrar a peça)</button>
+      ${mode === 'in' ? '<button class="btn big block ok" value="in">Salvar e somar +1</button>'
+        : `<button class="btn big block ok" value="so">Só salvar (cadastrar a peça)</button>
            <button class="btn block sell" value="vender" style="margin-top:8px">Salvar e já vender</button>`}
     </form>
     <div class="stack" style="margin-top:10px">
       <button class="btn ghost block" id="nfAttach">É outra cor/tamanho de um produto que já tenho</button>
       <button class="btn ghost block" id="nfFull">Cadastro completo (foto, fornecedor, tecido…)</button>
-      <button class="btn danger block" id="nfBack">✕ Cancelar este cadastro</button>
+      <button class="btn danger block" id="nfBack">Cancelar este cadastro</button>
     </div>`, (sh) => {
     const pick = bindPicker(sh);
     const f = $('#quickF', sh);
@@ -2388,7 +2387,7 @@ function notFoundSheet(code, mode, draft = null) {
     // QR code com link: busca a foto (e o nome/preço, se houver) e já coloca na peça
     if (/^https?:\/\//i.test(code) && !(draft && (draft.photos || []).length)) qrFoto(code).then((r) => {
       const msg = $('#qrFotoMsg', sh); if (!sh.isConnected || !$('#quickF', sh)) return;
-      if (r && r.foto) { photos.unshift(r.foto); drawPh(); mudou(); if (msg) msg.textContent = '📷 Foto do QR code adicionada.'; }
+      if (r && r.foto) { photos.unshift(r.foto); drawPh(); mudou(); if (msg) msg.textContent = 'Foto do QR code adicionada'; }
       else if (msg) msg.textContent = 'O QR code não trouxe foto. Tire uma foto da peça, se quiser.';
       if (r && r.titulo && !f.name.value.trim()) { f.name.value = r.titulo; grow(); }
       if (r && r.preco && !f.price.value.trim()) f.price.value = String(r.preco).replace('.', ',');
@@ -2484,7 +2483,7 @@ function notFoundSheet(code, mode, draft = null) {
       }
       S.lastQuick = { brandId: S.currentBrandId, name: p.name, maker: p.maker || '', price: f.price.value.trim(), type: det.type, tags: [...det.tags] };
       save(); draftClear(); toast('Peça cadastrada');
-      if (soSalvar) { closeSheet(); toast(`✔ ${p.name} cadastrada. Pode bipar a próxima.`, 3000); openScanner({ mode: 'in' }).then(() => { lastIn = { code: v.barcode, seen: Date.now() }; }); return; }
+      if (soSalvar) { closeSheet(); toast(`${p.name} cadastrada. Pode bipar a próxima.`, 3000); openScanner({ mode: 'in' }).then(() => { lastIn = { code: v.barcode, seen: Date.now() }; }); return; }
       afterNewCode(v, mode);
     };
     $$('[data-same]', sh).forEach((b) => b.onclick = () => newVariantSheet(getProduct(b.dataset.same), code, mode));
@@ -2694,13 +2693,13 @@ function bindVariantPicker(sh, onPick) {
 function conferirSheet(m) {
   if (!m) return;
   openSheet(`<h3>Qual peça foi vendida?</h3>
-    <div class="card small" style="margin:0 0 10px">⚡ <b>${esc(m.snap.name)}</b>${m.snap.color ? ' · ' + esc(m.snap.color) : ''}${m.snap.size ? ' · Tam. ' + esc(m.snap.size) : ''} · ${m.qty} × ${money(m.unitPrice)}<div class="muted">${fmtDate(m.date)}</div></div>
+    <div class="card small" style="margin:0 0 10px"><b>${esc(m.snap.name)}</b>${m.snap.color ? ' · ' + esc(m.snap.color) : ''}${m.snap.size ? ' · Tam. ' + esc(m.snap.size) : ''} · ${m.qty} × ${money(m.unitPrice)}<div class="muted">${fmtDate(m.date)}</div></div>
     <button class="btn sell block" id="cfScan">Bipar a etiqueta da peça</button>
     <p class="small muted" style="margin:12px 0 6px">Ou escolha na lista:</p>
     <input data-vpq type="search" placeholder="Buscar produto">
     <div data-vpl style="margin-top:6px"></div>
     <button class="btn ghost block" style="margin-top:12px" id="cfSkip">Não sei qual foi (tirar da lista)</button>
-    <button class="btn danger block" style="margin-top:8px" id="cfClose">✕ Fechar</button>`, (sh) => {
+    <button class="btn danger block" style="margin-top:8px" id="cfClose">Fechar</button>`, (sh) => {
     const ligar = (v) => {
       const p = getProduct(v.productId);
       const antes = v.qty;
@@ -2735,17 +2734,17 @@ function trocaSheet(m) {
   if (!m) return;
   const ate = trocaAte(m); const vencido = ate < new Date();
   const c = m.customerId && getCustomer(m.customerId);
-  openSheet(`<h3>🔄 Troca</h3>
+  openSheet(`<h3>Troca</h3>
     <div class="card small" style="margin:0 0 10px"><b>${esc(m.snap.name)}</b>${m.snap.color ? ' · ' + esc(m.snap.color) : ''}${m.snap.size ? ' · Tam. ' + esc(m.snap.size) : ''}
       <div>${m.qty} × ${money(m.unitPrice)} · vendida em ${fmtDay(m.date)}${c ? ` · ${esc(c.name)}` : ''}</div></div>
-    ${vencido ? `<div class="alert warn">⚠️ O prazo de troca venceu em ${fmtDay(ate.toISOString())}. Só continue se a loja aceitar.</div>` : `<div class="alert ok">✔ Dentro do prazo: troca até ${fmtDay(ate.toISOString())}.</div>`}
+    ${vencido ? `<div class="alert warn">O prazo de troca venceu em ${fmtDay(ate.toISOString())}. Só continue se a loja aceitar.</div>` : `<div class="alert ok">Dentro do prazo: troca até ${fmtDay(ate.toISOString())}.</div>`}
     ${m.qty > 1 ? `<label class="field"><span>Quantas peças a cliente está trocando?</span><input id="tq" type="number" min="1" max="${m.qty}" value="1" inputmode="numeric"></label>` : ''}
     <button class="btn sell block" id="tScan">Bipar a peça nova</button>
     <p class="small muted" style="margin:12px 0 6px">Ou escolha a peça nova na lista:</p>
     <input data-vpq type="search" placeholder="Buscar produto">
     <div data-vpl style="margin-top:6px"></div>
     <button class="btn secondary block" style="margin-top:12px" id="tOnly">Só devolver (sem levar outra peça)</button>
-    <button class="btn danger block" style="margin-top:8px" id="tCancel">✕ Cancelar</button>`, (sh) => {
+    <button class="btn danger block" style="margin-top:8px" id="tCancel">Cancelar</button>`, (sh) => {
     const qn = () => (m.qty > 1 ? Math.min(m.qty, Math.max(1, int($('#tq', sh).value))) : 1);
     $('#tScan', sh).onclick = () => {
       const q = qn(); closeSheet();
@@ -2775,8 +2774,8 @@ function trocaResumo(m, q, nv) {
     ${nv ? `<label class="field" style="margin-top:10px"><span>Preço da peça nova (R$, cada)</span><input id="tp" inputmode="decimal" value="${(np.price || 0).toFixed(2).replace('.', ',')}"></label>` : ''}
     <div id="tDiff"></div>
     <div id="tPay"></div>
-    <button class="btn ok big block" id="tOk">✔ Confirmar troca</button>
-    <button class="btn danger block" style="margin-top:8px" id="tBack">✕ Cancelar</button>`, (sh) => {
+    <button class="btn ok big block" id="tOk">Confirmar troca</button>
+    <button class="btn danger block" style="margin-top:8px" id="tBack">Cancelar</button>`, (sh) => {
     let metodo = 'pix', destino = c ? 'credito' : 'devolver';
     const calc = () => round2((nv ? q * num($('#tp', sh).value) : 0) - devolvido);
     const upd = () => {
@@ -2908,7 +2907,7 @@ function ligarCatalogo(b) {
     cfg.ativo = true;
     const ok = await catalogoPublicar(b, true);
     if (!ok) { cfg.ativo = false; bt.disabled = false; bt.textContent = 'Criar meu catálogo'; return toast('Sem internet agora. Tente de novo conectada.', 3500); }
-    save(); redraw(); toast('Catálogo criado 🎉');
+    save(); redraw(); toast('Catálogo criado');
   });
   on('catDesligar', async () => { if (!(await confirmSheet('Tirar o catálogo do ar?', 'O link para de mostrar as peças. Você pode ligar de novo quando quiser.', 'Tirar do ar'))) return; cfg.ativo = false; save(); catalogoPublicar(b, true); redraw(); });
   on('catCopiar', () => { (navigator.clipboard ? navigator.clipboard.writeText(catalogoLink(b)) : Promise.reject()).then(() => toast('Link copiado'), () => { $('#catLink', box).select(); }); });
@@ -2984,13 +2983,13 @@ async function qrSvg(text) {
 }
 function etiquetasSheet(p) {
   const vs = variantsOf(p.id);
-  openSheet(`<h3>🏷️ Etiquetas QR · ${esc(p.name)}</h3>
+  openSheet(`<h3>Etiquetas QR · ${esc(p.name)}</h3>
     <p class="small muted" style="margin:0 0 10px">Para peças sem código de barras: imprima e cole a etiqueta. Ao bipar o QR code, o app reconhece a peça. Quem não tem código ganha um código novo automaticamente.</p>
     <div class="list">${vs.map((v) => `<div class="list-item"><div class="grow small">${swatch(v.color)}${esc(v.color || '—')} · Tam. <b>${esc(v.size || '—')}</b>
       <div class="code">${v.barcode ? esc(v.barcode) : 'sem código: vai ganhar um'}</div></div>
       <label class="small" style="display:flex;align-items:center;gap:6px">Qtd.<input type="number" min="0" value="${Math.max(1, v.qty)}" data-lq="${v.id}" style="width:64px"></label></div>`).join('') || '<div class="card muted small">Cadastre uma cor/tamanho primeiro.</div>'}</div>
-    <button class="btn ok big block" style="margin-top:12px" id="lbPrint">🖨️ Imprimir / salvar em PDF</button>
-    <button class="btn danger block" style="margin-top:8px" id="lbClose">✕ Fechar</button>`, (sh) => {
+    <button class="btn ok big block" style="margin-top:12px" id="lbPrint">Imprimir / salvar em PDF</button>
+    <button class="btn danger block" style="margin-top:8px" id="lbClose">Fechar</button>`, (sh) => {
     $('#lbClose', sh).onclick = closeSheet;
     $('#lbPrint', sh).onclick = async () => {
       const btn = $('#lbPrint', sh); btn.disabled = true; btn.textContent = 'Preparando…';
@@ -3003,9 +3002,9 @@ function etiquetasSheet(p) {
           const one = `<div class="lbl">${svg}<div class="lt"><b>${esc(p.name)}</b><span>${esc([v.color, v.size].filter(Boolean).join(' · '))}</span><b>${money(p.price)}</b><small>${esc(v.barcode)}</small></div></div>`;
           for (let i = 0; i < Math.min(n, 200); i++) parts.push(one);
         }
-      } catch (_) { btn.disabled = false; btn.textContent = '🖨️ Imprimir / salvar em PDF'; return toast('Sem internet para gerar o QR code. Tente de novo conectada.', 3500); }
+      } catch (_) { btn.disabled = false; btn.textContent = 'Imprimir / salvar em PDF'; return toast('Sem internet para gerar o QR code. Tente de novo conectada.', 3500); }
       if (mudou) save();
-      if (!parts.length) { btn.disabled = false; btn.textContent = '🖨️ Imprimir / salvar em PDF'; return toast('Escolha a quantidade de etiquetas.'); }
+      if (!parts.length) { btn.disabled = false; btn.textContent = 'Imprimir / salvar em PDF'; return toast('Escolha a quantidade de etiquetas.'); }
       let area = $('#printArea'); if (!area) { area = document.createElement('div'); area.id = 'printArea'; document.body.appendChild(area); }
       area.innerHTML = parts.join('');
       closeSheet();
@@ -3023,7 +3022,7 @@ function escolherProdutoEntrada() {
     <input data-vpq type="search" placeholder="Buscar produto">
     <div data-vpl style="margin-top:6px"></div>
     <a class="btn secondary block" style="margin-top:12px" href="#/form/novo">+ É um produto novo</a>
-    <button class="btn danger block" style="margin-top:8px" id="epBack">✕ Voltar para o leitor</button>`, (sh) => {
+    <button class="btn danger block" style="margin-top:8px" id="epBack">Voltar para o leitor</button>`, (sh) => {
     bindVariantPicker(sh, (v) => entradaManualSheet(getProduct(v.productId)));
     $('#epBack', sh).onclick = () => { closeSheet(); openScanner({ mode: 'in' }); };
   });
@@ -3041,8 +3040,8 @@ function entradaManualSheet(p, opts = {}) {
     <div class="section-title">Outra cor ou outro tamanho</div>
     <div id="novas"></div>
     <button type="button" class="btn secondary block" id="addNova">+ Adicionar outra cor/tamanho</button>
-    <button class="btn ok big block" style="margin-top:14px" id="emOk">✔ Salvar entrada</button>
-    <button class="btn danger block" style="margin-top:8px" id="emCancel">✕ Cancelar</button>`, (sh) => {
+    <button class="btn ok big block" style="margin-top:14px" id="emOk">Salvar entrada</button>
+    <button class="btn danger block" style="margin-top:8px" id="emCancel">Cancelar</button>`, (sh) => {
     const novas = []; // { pick, el }
     const addNova = () => {
       const box = document.createElement('div');
@@ -3050,7 +3049,7 @@ function entradaManualSheet(p, opts = {}) {
       box.innerHTML = `${pickerHTML(colorOptions(own))}
         <div class="two"><label class="field"><span>Quantidade</span><input data-nq type="number" min="1" value="1" inputmode="numeric"></label>
         <label class="field"><span>Código da etiqueta <small class="muted">(opcional)</small></span>
-          <div class="input-with-btn"><input data-nc placeholder="Bipe ou digite" autocomplete="off"><button type="button" class="btn sell" data-ncscan title="Ler QR code ou código de barras">📷 Ler</button></div></label></div>
+          <div class="input-with-btn"><input data-nc placeholder="Bipe ou digite" autocomplete="off"><button type="button" class="btn sell" data-ncscan title="Ler QR code ou código de barras">${ic('camera')} Ler</button></div></label></div>
         <button type="button" class="btn ghost" data-rmn style="padding:4px 10px">Remover</button>`;
       $('#novas', sh).appendChild(box);
       const item = { pick: bindPicker(box), el: box };
@@ -3118,9 +3117,9 @@ const condValor = (cd) => round2(cd.items.reduce((a, it) => a + it.qty * it.pric
 function condRowHTML(cd) {
   const c = getCustomer(cd.customerId);
   const atrasada = new Date(cd.devolverAte + 'T23:59:59') < new Date();
-  return `<button class="list-item" data-cond="${cd.id}"><div class="thumb">🧺</div>
+  return `<button class="list-item" data-cond="${cd.id}"><div class="thumb">${ic('basket')}</div>
     <div class="grow"><div class="ellipsis"><b>${esc(c ? c.name : 'Cliente')}</b></div>
-      <div class="small ${atrasada ? 'danger-text' : 'muted'}">${condPecas(cd)} peça${condPecas(cd) > 1 ? 's' : ''} · ${atrasada ? '⚠️ era para voltar' : 'volta até'} ${fmtDay(cd.devolverAte + 'T12:00:00')}</div></div>
+      <div class="small ${atrasada ? 'danger-text' : 'muted'}">${condPecas(cd)} peça${condPecas(cd) > 1 ? 's' : ''} · ${atrasada ? 'era para voltar' : 'volta até'} ${fmtDay(cd.devolverAte + 'T12:00:00')}</div></div>
     <span class="small"><b>${money(condValor(cd))}</b></span></button>`;
 }
 function condTexto(cd) {
@@ -3132,13 +3131,13 @@ function condTexto(cd) {
 function condicionalNovaSheet(onBack) {
   const c = cart(); const cust = getCustomer(c.customerId);
   const padrao = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
-  openSheet(`<h3>🧺 Consignado para ${esc(firstName(cust.name))}</h3>
+  openSheet(`<h3>Consignado para ${esc(firstName(cust.name))}</h3>
     <p class="small muted" style="margin:0 0 10px">As peças saem do estoque da loja e ficam <b>em espera</b> na casa da cliente. Nada é cobrado agora. Quando ela voltar, você marca o que comprou e o que devolveu.</p>
     <div class="card small" style="margin:0 0 10px">${c.items.length} item(ns) · ${c.items.reduce((a, it) => a + it.qty, 0)} peça(s) · <b>${money(cartSubtotal())}</b></div>
     <label class="field"><span>Devolver até</span><input id="cdAte" type="date" value="${padrao}"></label>
     <label class="field"><span>Observação <small class="muted">(opcional)</small></span><input id="cdObs" placeholder="Ex.: vai provar com o marido"></label>
-    <button class="btn cond big block" id="cdOk">✔ Confirmar consignado</button>
-    <button class="btn danger block" style="margin-top:8px" id="cdBack">✕ Voltar para a sacola</button>`, (sh) => {
+    <button class="btn cond big block" id="cdOk">Confirmar consignado</button>
+    <button class="btn danger block" style="margin-top:8px" id="cdBack">Voltar para a sacola</button>`, (sh) => {
     $('#cdBack', sh).onclick = onBack;
     $('#cdOk', sh).onclick = () => {
       for (const it of c.items) {
@@ -3158,7 +3157,7 @@ function condicionalNovaSheet(onBack) {
       (S.condicionais = S.condicionais || []).push(cd);
       c.items = []; c.customerId = null;
       save(); drawCartBar(); vibrate([40, 40]);
-      openSheet(`<div class="done-check">🧺</div><h2 style="text-align:center">Consignado registrado!</h2>
+      openSheet(`<div class="done-check">${ic('basket')}</div><h2 style="text-align:center">Consignado registrado!</h2>
         <p style="text-align:center" class="muted">${condPecas(cd)} peça(s) com ${esc(cust.name)} · volta até <b>${fmtDay(cd.devolverAte + 'T12:00:00')}</b></p>
         ${sendButtons(cust, 'cdSend', 'Mandar a lista', true)}
         <button class="btn secondary block" style="margin-top:10px" id="cdFim">Fechar</button>`, (s2) => {
@@ -3174,19 +3173,19 @@ function condicionalAcertoSheet(cd) {
   const cust = getCustomer(cd.customerId);
   let pay = 'pix';
   const res = {}; cd.items.forEach((it) => { res[it.id] = it.resultado || null; });
-  const draw = () => openSheet(`<h3>🧺 Consignado de ${esc(cust ? cust.name : 'cliente')}</h3>
+  const draw = () => openSheet(`<h3>Consignado de ${esc(cust ? cust.name : 'cliente')}</h3>
     <p class="small muted" style="margin:0 0 10px">Levou em ${fmtDay(cd.date)} · volta até ${fmtDay(cd.devolverAte + 'T12:00:00')}${cd.obs ? ` · ${esc(cd.obs)}` : ''}</p>
     <div class="btn-row" style="margin-bottom:8px"><button class="btn sell" id="allBuy">Comprou tudo</button><button class="btn ok" id="allBack">Devolveu tudo</button></div>
-    <div class="list">${cd.items.map((it) => { const p = getProduct(it.productId); return `<div class="list-item cond-item">${p ? thumbHTML(p) : '<div class="thumb">👗</div>'}
+    <div class="list">${cd.items.map((it) => { const p = getProduct(it.productId); return `<div class="list-item cond-item">${p ? thumbHTML(p) : '<div class="thumb">' + ic('shirt') + '</div>'}
       <div class="grow"><div class="ellipsis"><b>${esc(it.snap.name)}</b></div><div class="small muted">${swatch(it.snap.color)}${esc(it.snap.color || '—')} · Tam. ${esc(it.snap.size || '—')} · ${it.qty} × ${money(it.price)}</div>
         <div class="btn-row" style="margin-top:6px">
-          <button type="button" class="btn ${res[it.id] === 'vendida' ? 'sell' : 'ghost'}" data-r="${it.id}" data-v="vendida">✔ Comprou</button>
+          <button type="button" class="btn ${res[it.id] === 'vendida' ? 'sell' : 'ghost'}" data-r="${it.id}" data-v="vendida">Comprou</button>
           <button type="button" class="btn ${res[it.id] === 'devolvida' ? 'ok' : 'ghost'}" data-r="${it.id}" data-v="devolvida">↩ Devolveu</button></div></div></div>`; }).join('')}</div>
     <div id="cdPay"></div>
     <div class="total-row"><span>Total a cobrar</span><b id="cdTot"></b></div>
     <button class="btn sell big block" id="cdFinal">Finalizar consignado</button>
     ${cust ? sendButtons(cust, 'cdLemb', 'Lembrar a cliente') : ''}
-    <button class="btn danger block" style="margin-top:8px" id="cdClose">✕ Fechar (continua em espera)</button>`, (sh) => {
+    <button class="btn danger block" style="margin-top:8px" id="cdClose">Fechar (continua em espera)</button>`, (sh) => {
     const vendidas = () => cd.items.filter((it) => res[it.id] === 'vendida');
     const sub = () => round2(vendidas().reduce((a, it) => a + it.qty * it.price, 0));
     const tot = () => round2(Math.max(0, sub() - num(($('#cdDisc', sh) || {}).value)));
@@ -3252,10 +3251,10 @@ function condHistoricoHTML(cid) {
   const todos = (S.condicionais || []).filter((x) => x.brandId === S.currentBrandId && x.customerId === cid).sort((a, b) => b.date.localeCompare(a.date));
   if (!todos.length) return '';
   const linha = (it) => `${esc(it.snap.name)} ${esc([it.snap.color, it.snap.size].filter(Boolean).join(' '))}${it.qty > 1 ? ` (${it.qty}x)` : ''}`;
-  return `<div class="section-title" style="margin-top:12px">🧺 Consignados</div>
-    <div class="list">${todos.map((cd) => cd.status === 'aberta' ? condRowHTML(cd) : `<div class="list-item"><div class="thumb">✔</div><div class="grow small">
+  return `<div class="section-title" style="margin-top:12px">Consignados</div>
+    <div class="list">${todos.map((cd) => cd.status === 'aberta' ? condRowHTML(cd) : `<div class="list-item"><div class="thumb">${ic('check')}</div><div class="grow small">
       <div><b>Finalizado</b> · levou em ${fmtDay(cd.date)}, voltou em ${fmtDay(cd.fechadaEm || cd.date)}</div>
-      ${cd.items.some((it) => it.resultado === 'vendida') ? `<div>🛍 <b>Ficou com:</b> ${cd.items.filter((it) => it.resultado === 'vendida').map(linha).join(', ')}</div>` : '<div>🛍 Não ficou com nenhuma peça</div>'}
+      ${cd.items.some((it) => it.resultado === 'vendida') ? `<div><b>Ficou com:</b> ${cd.items.filter((it) => it.resultado === 'vendida').map(linha).join(', ')}</div>` : '<div>Não ficou com nenhuma peça</div>'}
       ${cd.items.some((it) => it.resultado === 'devolvida') ? `<div class="muted">↩ Devolveu: ${cd.items.filter((it) => it.resultado === 'devolvida').map(linha).join(', ')}</div>` : ''}
     </div><b class="small">${money(round2(cd.items.filter((it) => it.resultado === 'vendida').reduce((a, it) => a + it.qty * it.price, 0)))}</b></div>`).join('')}</div>`;
 }

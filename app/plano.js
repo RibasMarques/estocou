@@ -25,14 +25,14 @@ function planoAviso() {
   const p = planoAtual(); if (!p || !NUVEM.logado || planoAtivo(p)) return '';
   if (new Date(p.teste_ate) > new Date()) {
     const d = diasRestantes(p.teste_ate);
-    return `<a class="plan-banner ${d <= 3 ? 'warn' : ''}" href="#/plano">🎁 Teste grátis: ${d === 1 ? 'último dia' : `faltam ${d} dias`}${p.status === 'pendente' ? ' · pagamento aguardando' : ''} · <b>Assinar</b></a>`;
+    return `<a class="plan-banner ${d <= 3 ? 'warn' : ''}" href="#/plano">Teste grátis: ${d === 1 ? 'último dia' : `faltam ${d} dias`}${p.status === 'pendente' ? ' · pagamento aguardando' : ''} · <b>Assinar</b></a>`;
   }
-  return `<a class="plan-banner bad" href="#/plano">${p.status === 'pendente' ? '⏳ Aguardando a confirmação do pagamento.' : '🔒 Seu teste grátis acabou.'} <b>${p.status === 'pendente' ? 'Ver pagamento' : 'Assinar para continuar vendendo'}</b></a>`;
+  return `<a class="plan-banner bad" href="#/plano">${p.status === 'pendente' ? 'Aguardando a confirmação do pagamento.' : 'Seu teste grátis acabou.'} <b>${p.status === 'pendente' ? 'Ver pagamento' : 'Assinar para continuar vendendo'}</b></a>`;
 }
 // Trava vender e dar entrada quando o plano venceu (o estoque continua visível)
 function exigirPlano() {
   if (planoLiberado()) return true;
-  openSheet(`<h3>🔒 Assine para continuar</h3>
+  openSheet(`<h3>Assine para continuar</h3>
     <p class="muted">O período de teste da sua loja acabou. Seu estoque, clientes e vendas continuam guardados; para voltar a vender e dar entrada, escolha um plano.</p>
     <a class="btn big block" href="#/plano">Ver planos</a>
     <button class="btn ghost block" style="margin-top:8px" id="plX">Agora não</button>`, (sh) => { $('#plX', sh).onclick = closeSheet; });
@@ -113,7 +113,7 @@ async function viewPlano() {
   };
   const esgot = vagas === 0;
   const semLoja = !brand();
-  app.innerHTML = `${semLoja ? `<div class="pl-semloja"><div><b>Falta só o pagamento 💛</b><span>Depois de pagar, volte aqui para criar a sua loja e começar a usar.</span></div><a class="btn ghost" href="#/marcas">Criar minha loja e pagar depois</a></div>` : ''}
+  app.innerHTML = `${semLoja ? `<div class="pl-semloja"><div><b>Falta só o pagamento</b><span>Depois de pagar, volte aqui para criar a sua loja e começar a usar.</span></div><a class="btn ghost" href="#/marcas">Criar minha loja e pagar depois</a></div>` : ''}
     <div class="pl-status ${st.cls}">
       <div class="pl-st"><span class="pl-st-ic">${ic(st.ic)}</span><div><b>${st.t}</b><span>${st.s}</span></div></div>
       <div class="pl-st pl-st2"><span class="pl-st-ic2">${ic(st.ic2)}</span><div><b>${st.t2}</b><span>${st.s2}</span></div></div>

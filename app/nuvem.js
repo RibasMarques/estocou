@@ -258,7 +258,7 @@ function viewLogin() {
   const criar = loginModo === 'criar';
   app.innerHTML = `
     <div class="login">
-      <div class="login-logo">📦</div>
+      <div class="login-logo"><span>${ic('package')}</span></div>
       <h1>Estocou</h1>
       <p class="muted" style="text-align:center;margin-top:0">Estoque da loja no celular, salvo na nuvem.</p>
       <div class="chips" style="justify-content:center;margin:14px 0">
@@ -300,7 +300,7 @@ function viewLogin() {
         if (res.error) return erro(traduzErro(res.error));
       }
       await entrou(res.data.session.user, criar ? f.loja.value.trim() : null);
-      toast(criar ? '✔ Conta criada! Seus dados agora ficam salvos na nuvem.' : '✔ Bem-vinda de volta!', 3500);
+      toast(criar ? 'Conta criada. Seus dados agora ficam salvos na nuvem.' : 'Bem-vinda de volta', 3500);
       location.hash = S.currentBrandId ? '#/inicio' : '#/marcas';
       render();
     } catch (err) {
@@ -329,7 +329,7 @@ function esqueciSheet(emailInicial = '') {
       <label class="field"><span>E-mail</span><input name="email" type="email" required inputmode="email" autocapitalize="off" autocomplete="email" value="${esc(emailInicial)}" placeholder="voce@email.com"></label>
       <p class="small" id="esqMsg" hidden></p>
       <button class="btn ok big block" id="esqBtn">Mandar o link</button>
-      <button type="button" class="btn danger block" style="margin-top:8px" id="esqVoltar">✕ Voltar</button>
+      <button type="button" class="btn danger block" style="margin-top:8px" id="esqVoltar">Voltar</button>
     </form>`, (sh) => {
     $('#esqVoltar', sh).onclick = closeSheet;
     $('#esqF', sh).onsubmit = async (e) => {
@@ -343,17 +343,17 @@ function esqueciSheet(emailInicial = '') {
       msg.hidden = false;
       if (error) { msg.style.color = 'var(--bad)'; msg.textContent = traduzErro(error); return; }
       msg.style.color = 'var(--ok)';
-      msg.innerHTML = `✔ Pronto! Se existir uma conta com <b>${esc(email)}</b>, chega um e-mail em alguns minutos. Abra o link <b>neste celular</b> e crie a senha nova. Olhe também o spam.`;
+      msg.innerHTML = `Pronto. Se existir uma conta com <b>${esc(email)}</b>, chega um e-mail em alguns minutos. Abra o link <b>neste celular</b> e crie a senha nova. Olhe também o spam.`;
     };
   });
 }
 function novaSenhaSheet() {
-  openSheet(`<h3>🔑 Criar senha nova</h3>
+  openSheet(`<h3>Criar senha nova</h3>
     <form id="nsF">
       <label class="field"><span>Senha nova (mínimo 6 letras ou números)</span><input name="s1" type="password" required minlength="6" autocomplete="new-password"></label>
       <label class="field"><span>Repita a senha nova</span><input name="s2" type="password" required minlength="6" autocomplete="new-password"></label>
       <p class="small" id="nsMsg" style="color:var(--bad)" hidden></p>
-      <button class="btn ok big block" id="nsBtn">✔ Salvar senha nova</button>
+      <button class="btn ok big block" id="nsBtn">Salvar senha nova</button>
     </form>`, (sh) => {
     $('#nsF', sh).onsubmit = async (e) => {
       e.preventDefault();
@@ -361,9 +361,9 @@ function novaSenhaSheet() {
       if (f.s1.value !== f.s2.value) { msg.hidden = false; msg.textContent = 'As duas senhas não são iguais.'; return; }
       btn.disabled = true; btn.textContent = 'Salvando…';
       const { error } = await NUVEM.sb.auth.updateUser({ password: f.s1.value });
-      btn.disabled = false; btn.textContent = '✔ Salvar senha nova';
+      btn.disabled = false; btn.textContent = 'Salvar senha nova';
       if (error) { msg.hidden = false; msg.textContent = /different from the old/i.test(error.message) ? 'A senha nova precisa ser diferente da antiga.' : traduzErro(error); return; }
-      NUVEM.trocarSenha = false; closeSheet(); toast('✔ Senha nova salva! Use ela da próxima vez que entrar.', 4000);
+      NUVEM.trocarSenha = false; closeSheet(); toast('Senha nova salva. Use ela da próxima vez que entrar.', 4000);
       location.hash = S.currentBrandId ? '#/inicio' : '#/marcas'; render();
     };
   });
