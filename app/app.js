@@ -546,45 +546,81 @@ function viewProduct(id) {
   setHeader('Produto', { back: true });
   const vs = variantsOf(p.id);
   const sold = S.moves.filter((m) => m.productId === p.id && m.type === 'venda' && !m.reversed).reduce((a, m) => a + m.qty, 0);
-  const info = [
-    ['Referência', p.ref], ['Categoria', p.category], ['Marca', p.maker], ['Fornecedor', p.supplier],
-    ['Preço de custo', p.cost ? money(p.cost) : ''], ['Preço de venda', money(p.price)],
-    ['Margem', p.cost && p.price ? `${Math.round(((p.price - p.cost) / p.price) * 100)}%` : ''],
-    ['Tecido / composição', p.fabric], ['Coleção', p.collection],
-  ].filter(([, v]) => v);
-  app.innerHTML = `
-    <div class="photo-hero" id="hero">${thumbHTML(p, 'lg')}</div>
-    <div id="prodPhotos" style="margin-top:8px"></div>
-    <div class="card" style="margin-top:12px">
-      <div class="row between"><h2>${esc(p.name)}</h2><span class="badge ${productStatus(p).cls}">${esc(productStatus(p).label)}</span></div>
-      <p class="muted small" style="margin:6px 0 0">${stockOf(p.id)} peça${stockOf(p.id) === 1 ? '' : 's'} em estoque · ${sold} vendida${sold === 1 ? '' : 's'} no total</p>
-      ${p.category || (p.tags || []).length ? `<div class="chips wrap tagview">${p.category ? `<span class="chip type">${esc(p.category)}</span>` : ''}${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
-      ${p.description ? `<p class="small" style="white-space:pre-line">${esc(p.description)}</p>` : ''}
-      ${p.audio ? `<div class="small muted">Descrição em áudio</div><audio controls src="${p.audio}" style="width:100%"></audio>` : ''}
-    </div>
+  const total = stockOf(p.id);
+  const st = productStatus(p);
+  const colors = [...new Set(vs.map((v) => v.color || ''))];
+  const sizes = [...new Set(vs.map((v) => v.size || ''))].sort(cmpTam);
+  const nLow = vs.filter((v) => v.qty > 0 && v.qty <= (v.min || 0)).length;
+  const nOut = vs.filter((v) => v.qty <= 0).length;
+  const margem = p.cost && p.price ? Math.round(((p.price - p.cost) / p.price) * 1000) / 10 : null;
+  const extra = [['Fornecedor', p.supplier], ['Tecido / composição', p.fabric], ['Coleção', p.collection]].filter(([, v]) => v);
+  const vOf = (c, sz) => vs.find((v) => (v.color || '') === c && (v.size || '') === sz);
+  const cell = (c, sz) => {
+    const v = vOf(c, sz); if (!v) return '<td class="pg-none">·</td>';
+    const cls = v.qty <= 0 ? 'q0' : v.qty <= (v.min || 0) ? 'qlow' : '';
+    return `<td><span class="pg-step ${cls}"><button type="button" data-pd="-1" data-v="${v.id}" aria-label="Menos">−</button><input type="number" min="0" inputmode="numeric" value="${v.qty}" data-pv="${v.id}"><button type="button" data-pd="1" data-v="${v.id}" aria-label="Mais">+</button></span></td>`;
+  };
+  const porCor = colors.map((c) => { const l = vs.filter((v) => (v.color || '') === c).sort((a, b) => cmpTam(a.size || '', b.size || '')); return { c, l, q: l.reduce((a, v) => a + v.qty, 0) }; });
+
+  app.innerHTML = `<div class="pdv">
+    <section class="pd-card pd-head">
+      <div class="pd-fotos"><div class="pd-foto" id="hero">${thumbHTML(p, 'lg')}</div><div id="prodPhotos"></div></div>
+      <div class="pd-info">
+        <div class="pd-title"><h2>${esc(p.name)}</h2><span class="badge ${st.cls}">${esc(st.label)}</span></div>
+        <div class="pd-meta">${p.maker ? `<span>Marca: <b>${esc(p.maker)}</b></span>` : ''}${p.category ? `<span>Categoria: <b>${esc(p.category)}</b></span>` : ''}${p.ref ? `<span>Ref.: <b>${esc(p.ref)}</b></span>` : ''}</div>
+        ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ''}
+        ${p.audio ? `<audio controls src="${p.audio}" style="width:100%;margin-top:6px"></audio>` : ''}
+        ${(p.tags || []).length ? `<div class="chips wrap tagview">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
+      </div>
+      <div class="pd-total"><div class="pd-total-n"><span class="muted">Estoque total</span><b>${total} un.</b></div>
+        <span class="pd-pill ${st.cls}">${ic(st.cls === 'bad' ? 'packageX' : st.cls === 'warn' ? 'alert' : 'check')} ${esc(st.label)}</span>
+        <span class="small muted">${sold} vendida${sold === 1 ? '' : 's'} no total</span></div>
+    </section>
     ${p.quick ? `<a class="alert warn" style="display:block;text-decoration:none" href="#/form/${p.id}">Cadastro rápido. <b>Toque aqui para completar</b> com ${p.photo ? '' : 'foto, '}fornecedor, custo e outros detalhes quando tiver tempo.</a>` : ''}
-    <div class="section-title">Grade de estoque (cor × tamanho)</div>
-    <div class="card">${vs.length ? gradeTable(p) : '<span class="muted small">Nenhuma variação cadastrada.</span>'}</div>
-    <div class="section-title row between"><span>Variações</span><button class="btn ok" style="padding:6px 12px;font-size:13px" id="addVarIn">+ Entrada / outra cor ou tamanho</button></div>
-    <div class="list">${vs.map((v) => {
-      const st = variantStatus(v);
-      return `<div class="variant">
-        <div><strong>${swatch(v.color)}${esc(v.color || 'Sem cor')} · Tam. ${esc(v.size || '—')}</strong>
-          <div class="code">${v.barcode ? '▍▍▌ ' + esc(v.barcode) : 'sem código de barras'}</div></div>
-        <span class="badge ${st.cls}">${v.qty} un.</span>
-        <div class="actions">
-          <button class="btn ok" data-sell="${v.id}" ${v.qty <= 0 ? 'disabled' : ''}>Vender</button>
-          <button class="btn secondary" data-in="${v.id}">+ Entrada</button>
-          <button class="btn ghost" data-adj="${v.id}">Ajustar</button>
-        </div></div>`;
-    }).join('') || '<div class="variant muted small">Nenhuma.</div>'}</div>
-    <div class="section-title">Detalhes</div>
-    <div class="card small">${info.map(([k, v]) => `<div class="row between" style="padding:4px 0"><span class="muted">${k}</span><span>${esc(v)}</span></div>`).join('')}</div>
-    <div class="btn-row" style="margin-top:14px">
-      <button class="btn secondary" id="qrLabels">${ic('qr')} Etiquetas QR</button>
-      <a class="btn secondary" href="#/form/${p.id}">Editar produto</a>
-      <button class="btn danger" id="delProd">Excluir</button>
-    </div>`;
+    <div class="pd-cols">
+      <div class="pd-main">
+        <section class="pd-card">
+          <div class="pd-h"><h3>Grade de estoque <span class="muted">(cor × tamanho)</span></h3></div>
+          ${vs.length ? `<div class="pg-wrap"><table class="pg">
+            <tr><th>Cor</th>${sizes.map((sz) => `<th>${esc(sz || '—')}</th>`).join('')}<th>Total</th></tr>
+            ${colors.map((c) => `<tr><td class="pg-cor">${c ? swatch(c) : ''}${esc(c || 'Sem cor')}</td>${sizes.map((sz) => cell(c, sz)).join('')}<td class="pg-t" data-tc="${esc(c)}">0</td></tr>`).join('')}
+            <tr class="pg-foot"><td>Total</td>${sizes.map((sz) => `<td data-ts="${esc(sz)}">0</td>`).join('')}<td data-tt>0</td></tr>
+          </table></div>
+          <div class="pg-save" id="pgSave" hidden><span class="small">Você mudou a contagem. Salvar como ajuste de estoque?</span><div><button class="btn ghost" id="pgUndo">Desfazer</button><button class="btn" id="pgOk">Salvar ajuste</button></div></div>`
+          : '<span class="muted small">Nenhuma variação cadastrada.</span>'}
+        </section>
+        <section class="pd-card">
+          <div class="pd-h"><h3>Variações cadastradas</h3><button class="btn" id="addVarIn">${ic('plus')} Nova variação</button></div>
+          <div class="pv-list">${porCor.map(({ c, l, q }) => `<details class="pv">
+            <summary>${swatch(c) || ''}<span class="grow"><b>${esc(c || 'Sem cor')}</b> <span class="muted">· ${l.map((v) => esc(v.size || '—')).join(', ')}</span></span><span class="badge ${q <= 0 ? 'bad' : ''}">${q} un.</span>${ic('chev')}</summary>
+            ${l.map((v) => `<div class="pv-row"><span class="grow">Tam. <b>${esc(v.size || '—')}</b> <span class="code">${v.barcode ? esc(v.barcode) : 'sem código'}</span></span>
+              <span class="badge ${variantStatus(v).cls}">${v.qty} un.</span>
+              <span class="pv-btns"><button class="btn ok" data-sell="${v.id}" ${v.qty <= 0 ? 'disabled' : ''}>Vender</button><button class="btn secondary" data-in="${v.id}">Entrada</button></span></div>`).join('')}
+          </details>`).join('') || '<div class="muted small">Nenhuma.</div>'}</div>
+        </section>
+      </div>
+      <aside class="pd-side">
+        <section class="pd-card"><div class="pd-h"><h3>Resumo</h3></div>
+          <div class="pd-kv"><span>${ic('layers')} Estoque total</span><b>${total} un.</b></div>
+          <div class="pd-kv"><span>${ic('check')} Vendidas no total</span><b>${sold} un.</b></div>
+          <div class="pd-kv"><span class="warn-text">${ic('alert')} Estoque baixo</span><b>${nLow} ${nLow === 1 ? 'variação' : 'variações'}</b></div>
+          <div class="pd-kv"><span class="danger-text">${ic('packageX')} Sem estoque</span><b>${nOut} ${nOut === 1 ? 'variação' : 'variações'}</b></div>
+        </section>
+        <section class="pd-card"><div class="pd-h"><h3>Informações de venda</h3></div>
+          <div class="pd-kv"><span>Preço de venda</span><b>${money(p.price)}</b></div>
+          ${p.cost ? `<div class="pd-kv"><span>Custo</span><b>${money(p.cost)}</b></div>` : ''}
+          ${margem !== null ? `<div class="pd-kv"><span>Margem</span><b class="pd-margem">${String(margem).replace('.', ',')}%</b></div>` : ''}
+          ${extra.map(([k, v]) => `<div class="pd-kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
+        </section>
+      </aside>
+    </div>
+    <div class="pd-bar">
+      <button class="btn big" id="pdSell" ${total ? '' : 'disabled'}>${ic('cart')} Vender</button>
+      <button class="btn secondary big" id="pdIn">${ic('plus')} Entrada</button>
+      <a class="btn secondary big" href="#/form/${p.id}">Editar produto</a>
+      <button class="btn secondary big pd-more" id="pdMore" aria-label="Mais opções">⋮</button>
+    </div></div>`;
+
   const fotos = [...photosOf(p)];
   bindPhotoStrip($('#prodPhotos'), fotos, () => {
     setPhotos(p, fotos); p.updatedAt = new Date().toISOString(); save(); toast('Fotos salvas');
@@ -593,17 +629,48 @@ function viewProduct(id) {
   $('#prodPhotos').addEventListener('click', (e) => {
     const img = e.target.closest('.ph img'); if (img) $('#hero').innerHTML = `<img class="thumb lg" src="${img.src}" alt="">`;
   });
-  $('#qrLabels').onclick = () => etiquetasSheet(p);
+
+  // Grade editável: muda a contagem e salva como ajuste
+  const novo = new Map(vs.map((v) => [v.id, v.qty]));
+  const somar = () => {
+    $$('[data-tc]').forEach((td) => { td.textContent = vs.filter((v) => (v.color || '') === td.dataset.tc).reduce((a, v) => a + novo.get(v.id), 0); });
+    $$('[data-ts]').forEach((td) => { const n = vs.filter((v) => (v.size || '') === td.dataset.ts).reduce((a, v) => a + novo.get(v.id), 0); td.textContent = n; td.classList.toggle('q0', !n); });
+    const tt = $('[data-tt]'); if (tt) tt.textContent = vs.reduce((a, v) => a + novo.get(v.id), 0);
+    $$('[data-pv]').forEach((i) => { const v = getVariant(i.dataset.pv); const n = novo.get(v.id); i.closest('.pg-step').className = 'pg-step ' + (n <= 0 ? 'q0' : n <= (v.min || 0) ? 'qlow' : '') + (n !== v.qty ? ' mudou' : ''); });
+    const box = $('#pgSave'); if (box) box.hidden = !vs.some((v) => novo.get(v.id) !== v.qty);
+  };
+  const setN = (id, n) => { novo.set(id, Math.max(0, int(n))); const i = $(`[data-pv="${id}"]`); if (i) i.value = novo.get(id); somar(); };
+  $$('[data-pd]').forEach((b) => b.onclick = () => setN(b.dataset.v, novo.get(b.dataset.v) + +b.dataset.pd));
+  $$('[data-pv]').forEach((i) => i.oninput = () => setN(i.dataset.pv, i.value));
+  somar();
+  if ($('#pgUndo')) $('#pgUndo').onclick = () => { vs.forEach((v) => setN(v.id, v.qty)); };
+  if ($('#pgOk')) $('#pgOk').onclick = () => {
+    let n = 0;
+    vs.forEach((v) => { const d = novo.get(v.id) - v.qty; if (d) { v.qty = novo.get(v.id); addMove('ajuste', v, d, 0, 'Ajuste na grade'); n++; } });
+    save(); toast(`Estoque ajustado (${n} ${n === 1 ? 'variação' : 'variações'})`); viewProduct(p.id);
+  };
+
   $('#addVarIn').onclick = () => gradeSheet(p, 'in', { volta: 'produto' });
+  $('#pdIn').onclick = () => gradeSheet(p, 'in', { volta: 'produto' });
+  $('#pdSell').onclick = () => gradeSheet(p, 'sell', { volta: 'produto' });
   $$('[data-sell]').forEach((b) => b.onclick = () => showSellSheet(getVariant(b.dataset.sell)));
   $$('[data-in]').forEach((b) => b.onclick = () => showStockSheet(getVariant(b.dataset.in), 'entrada'));
-  $$('[data-adj]').forEach((b) => b.onclick = () => showStockSheet(getVariant(b.dataset.adj), 'ajuste'));
-  $('#delProd').onclick = async () => {
-    if (!(await confirmSheet('Excluir produto?', `"${esc(p.name)}" e todas as suas variações serão removidos. O histórico de vendas é mantido.`, 'Excluir', true))) return;
-    S.variants = S.variants.filter((v) => v.productId !== p.id);
-    S.products = S.products.filter((x) => x.id !== p.id);
-    save(); toast('Produto excluído'); location.hash = '#/produtos';
-  };
+  $('#pdMore').onclick = () => openSheet(`<h3>${esc(p.name)}</h3>
+      <div class="list">
+        <button class="list-item" id="mQr">${ic('qr')}<span class="grow">Imprimir etiquetas QR</span>${ic('chevr')}</button>
+        <a class="list-item" href="#/form/${p.id}">${ic('settings')}<span class="grow">Editar produto</span>${ic('chevr')}</a>
+        <button class="list-item danger-text" id="mDel">${ic('x')}<span class="grow">Excluir produto</span></button>
+      </div>
+      <button class="btn ghost block" style="margin-top:10px" id="mClose">Fechar</button>`, (sh) => {
+    $('#mClose', sh).onclick = closeSheet;
+    $('#mQr', sh).onclick = () => etiquetasSheet(p);
+    $('#mDel', sh).onclick = async () => {
+      if (!(await confirmSheet('Excluir produto?', `"${esc(p.name)}" e todas as suas variações serão removidos. O histórico de vendas é mantido.`, 'Excluir', true))) return;
+      S.variants = S.variants.filter((v) => v.productId !== p.id);
+      S.products = S.products.filter((x) => x.id !== p.id);
+      save(); toast('Produto excluído'); location.hash = '#/produtos';
+    };
+  });
 }
 
 // ---------- Venda ----------
