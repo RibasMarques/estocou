@@ -258,3 +258,9 @@ h1, h2, h3 { letter-spacing: -.01em; }
 .s-stats .s-hero { grid-column: 1 / -1; background: var(--primary); border-color: var(--primary); color: #fff; padding: 10px; }
 .s-stats .s-hero small { color: rgba(255,255,255,.75); margin: 0; } .s-stats .s-hero b { display: block; font-size: 20px; margin: 2px 0; }
 .s-stats small { margin: 0 0 2px; }
+
+/* Logo Estocou (arquivo da marca) */
+.logo-estocou { display: block; width: auto; }
+.logo-estocou .lg-mark { fill: var(--primary); } .logo-estocou .lg-txt { fill: #2a1f27; }
+.logo .logo-estocou { height: 30px; } .foot .logo .logo-estocou { height: 26px; }
+@media (max-width: 600px) { .logo .logo-estocou { height: 24px; } }
