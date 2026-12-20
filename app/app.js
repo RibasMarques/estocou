@@ -594,7 +594,7 @@ function viewProduct(id) {
     const img = e.target.closest('.ph img'); if (img) $('#hero').innerHTML = `<img class="thumb lg" src="${img.src}" alt="">`;
   });
   $('#qrLabels').onclick = () => etiquetasSheet(p);
-  $('#addVarIn').onclick = () => entradaManualSheet(p, { volta: 'produto' });
+  $('#addVarIn').onclick = () => gradeSheet(p, 'in', { volta: 'produto' });
   $$('[data-sell]').forEach((b) => b.onclick = () => showSellSheet(getVariant(b.dataset.sell)));
   $$('[data-in]').forEach((b) => b.onclick = () => showStockSheet(getVariant(b.dataset.in), 'entrada'));
   $$('[data-adj]').forEach((b) => b.onclick = () => showStockSheet(getVariant(b.dataset.adj), 'ajuste'));
@@ -1811,7 +1811,7 @@ function setScanMode(mode) {
   $('#scanHint').textContent = field ? 'Aponte a câmera para o código de barras da etiqueta.'
     : 'Aponte a câmera para o código de barras ou QR Code. Cada bipe soma 1; para outra peça igual, tire a etiqueta da câmera e aponte de novo.';
   const qk = $('#scanQuick'); if (qk) qk.hidden = field || mode !== 'sell';
-  const pk = $('#scanPick'); if (pk) pk.hidden = field || mode !== 'in';
+  const pk = $('#scanPick'); if (pk) pk.hidden = field;
   $('#scanFlash').hidden = true;
   drawEntradaLog();
 }
@@ -2016,7 +2016,7 @@ function drawEntradaLog() {
     }).join('') : vazio('Nenhuma peça bipada ainda.');
     $$('#logList [data-undo]').forEach((b) => b.onclick = () => undoEntrada(b.dataset.undo));
     $$('#logList [data-again]').forEach((b) => b.onclick = () => { const v = getVariant(b.dataset.again); if (v) addEntrada(v, 1, 'Entrada manual'); });
-    $$('#logList [data-morevar]').forEach((b) => b.onclick = async () => { await closeScanner(); entradaManualSheet(getProduct(b.dataset.morevar)); });
+    $$('#logList [data-morevar]').forEach((b) => b.onclick = async () => { await closeScanner(); gradeSheet(getProduct(b.dataset.morevar), 'in'); });
     $('#finishTxt').textContent = total ? 'Concluir entrada' : 'Fechar';
     $('#finishIn').disabled = false;
     return;
@@ -2624,7 +2624,7 @@ function autoAtualizar() {
   autoAtualizar();
   $('#cartBar').onclick = () => checkoutSheet();
   const qk = $('#scanQuick'); if (qk) qk.onclick = async () => { await closeScanner(); quickSaleSheet(); };
-  const pk = $('#scanPick'); if (pk) pk.onclick = async () => { await closeScanner(); escolherProdutoEntrada(); };
+  const pk = $('#scanPick'); if (pk) pk.onclick = async () => { const m = scanMode; await closeScanner(); escolherProduto(m); };
   if (!location.hash) location.hash = brand() ? '#/inicio' : '#/marcas';
   render();
   if (typeof nuvemLiberado !== 'function' || nuvemLiberado()) setTimeout(offerDraft, 400);
@@ -3015,16 +3015,127 @@ function etiquetasSheet(p) {
 }
 
 
-// ---------- Entrada sem bipar: escolher a peça e dizer quantas de cada cor/tamanho ----------
-function escolherProdutoEntrada() {
-  openSheet(`<h3>Entrada sem etiqueta</h3>
-    <p class="small muted" style="margin:0 0 8px">Escolha o produto. Na próxima tela você diz quantas peças chegaram de cada cor e tamanho, e pode criar cor ou tamanho novo.</p>
-    <input data-vpq type="search" placeholder="Buscar produto">
-    <div data-vpl style="margin-top:6px"></div>
-    <a class="btn secondary block" style="margin-top:12px" href="#/form/novo">+ É um produto novo</a>
-    <button class="btn danger block" style="margin-top:8px" id="epBack">Voltar para o leitor</button>`, (sh) => {
-    bindVariantPicker(sh, (v) => entradaManualSheet(getProduct(v.productId)));
-    $('#epBack', sh).onclick = () => { closeSheet(); openScanner({ mode: 'in' }); };
+// ---------- Escolher peça sem bipar: várias cores e tamanhos de uma vez (igual ao cadastro de produto) ----------
+function escolherProdutoEntrada() { escolherProduto('in'); }
+function escolherProduto(mode = 'in') {
+  const isIn = mode === 'in';
+  openSheet(`<h3>${isIn ? 'Entrada de mercadoria' : 'Vender peça'}</h3>
+    <p class="small muted" style="margin:0 0 8px">Escolha o produto. Na próxima tela você marca as cores e os tamanhos e diz quantas peças de cada.</p>
+    <input data-gq type="search" placeholder="Buscar produto">
+    <div data-gl class="list" style="margin-top:8px"></div>
+    ${isIn ? '<a class="btn secondary block" style="margin-top:12px" href="#/form/novo">+ É um produto novo</a>' : ''}
+    <button class="btn ghost block" style="margin-top:8px" id="gBack">Voltar para o leitor</button>`, (sh) => {
+    const ps = productsOf().sort((a, b) => a.name.localeCompare(b.name));
+    const draw = () => {
+      const q = normTxt($('[data-gq]', sh).value);
+      const list = ps.filter((p) => !q || normTxt([p.name, p.ref, p.category].join(' ')).includes(q)).slice(0, 40);
+      $('[data-gl]', sh).innerHTML = list.map((p) => {
+        const vs = variantsOf(p.id); const tot = vs.reduce((a, v) => a + v.qty, 0);
+        const cores = [...new Set(vs.map((v) => v.color).filter(Boolean))].length;
+        const tams = [...new Set(vs.map((v) => v.size).filter(Boolean))].length;
+        return `<button class="list-item" data-gp="${p.id}">${thumbHTML(p)}<div class="grow"><div class="ellipsis"><b>${esc(p.name)}</b></div>
+          <div class="small muted">${cores} cor${cores === 1 ? '' : 'es'} · ${tams} tamanho${tams === 1 ? '' : 's'} · ${tot} em estoque</div></div>
+          <span class="small"><b>${money(p.price)}</b></span></button>`;
+      }).join('') || '<div class="card muted small">Nenhum produto encontrado.</div>';
+      $$('[data-gp]', sh).forEach((b) => b.onclick = () => gradeSheet(getProduct(b.dataset.gp), mode));
+    };
+    $('[data-gq]', sh).oninput = draw; draw();
+    $('#gBack', sh).onclick = () => { closeSheet(); openScanner({ mode }); };
+  });
+}
+function gradeSheet(p, mode = 'in', opts = {}) {
+  if (!p) return;
+  const isIn = mode === 'in';
+  const low = (x) => (x || '').toLowerCase();
+  const keyOf = (c, sz) => `${low(c)}|${low(sz)}`;
+  const uniq = (arr) => arr.filter((x, i) => arr.findIndex((y) => low(y) === low(x)) === i);
+  const vs = variantsOf(p.id);
+  const tipo = p.tipo || tipoPorCategoria(p.category) || 'roupa';
+  const temC = uniq(vs.map((v) => v.color || '')); const temS = uniq(vs.map((v) => v.size || ''));
+  const order = uniq([...sizesDoTipo(tipo), ...temS]);
+  let extraC = [], extraS = [];
+  const colorList = () => isIn ? uniq([...temC.filter(Boolean), ...Object.keys(COLORS).map((c) => c[0].toUpperCase() + c.slice(1)), ...extraC]) : temC;
+  const sizeList = () => isIn ? uniq([...order, ...extraS]) : [...temS].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  // Na venda, se o produto só tem uma cor/um tamanho, já vem marcado
+  let selC = !isIn && temC.length === 1 ? [...temC] : [];
+  let selS = !isIn && temS.length === 1 ? [...temS] : [];
+  if (isIn && temC.length === 1 && temC[0] === '') selC = [''];
+  if (isIn && temS.length === 1 && temS[0] === '') selS = [''];
+  const qty = new Map(); // chave cor|tamanho -> quantidade
+  const varOf = (c, sz) => vs.find((v) => keyOf(v.color, v.size) === keyOf(c, sz));
+  const noCart = (v) => cart().items.filter((i) => i.variantId === v.id).reduce((a, i) => a + i.qty, 0);
+  const maxOf = (c, sz) => { if (isIn) return 9999; const v = varOf(c, sz); return v ? Math.max(0, v.qty - noCart(v)) : 0; };
+
+  openSheet(`
+    <div class="row">${thumbHTML(p)}<div class="grow"><h3>${esc(p.name)}</h3><div class="small muted">${isIn ? 'Quantas peças chegaram?' : `${money(p.price)} cada · quantas a cliente vai levar?`}</div></div></div>
+    <div class="sub">Cores</div><div class="chips wrap" data-gc></div>
+    <div class="sub">Tamanhos</div><div class="chips wrap" data-gs></div>
+    <div class="sub" style="margin-top:14px">Quantidade de cada cor e tamanho</div>
+    <div class="glist" data-gg></div>
+    <div class="qtotal"><span>${isIn ? 'Total que vai somar' : 'Total de peças'}</span><b data-gt>0</b></div>
+    <button class="btn ${isIn ? 'ok' : ''} big block" style="margin-top:14px" id="gOk">${isIn ? 'Somar no estoque' : 'Pôr na sacola'}</button>
+    <button class="btn ghost block" style="margin-top:8px" id="gCancel">Voltar</button>`, (sh) => {
+    const total = () => { let t = 0; qty.forEach((n, k) => { const [c, sz] = k.split('|'); if (selC.some((x) => low(x) === c) && selS.some((x) => low(x) === sz)) t += n; }); return t; };
+    const drawTot = () => { $('[data-gt]', sh).textContent = total(); const ok = $('#gOk', sh); const t = total(); ok.textContent = (isIn ? 'Somar no estoque' : 'Pôr na sacola') + (t ? ` (${t} peça${t > 1 ? 's' : ''}${isIn ? '' : ' · ' + money(t * p.price)})` : ''); };
+    const drawChips = () => {
+      $('[data-gc]', sh).innerHTML = colorList().map((c) => `<button type="button" class="chip ${selC.some((x) => low(x) === low(c)) ? 'active' : ''}" data-c="${esc(c)}">${c ? swatch(c) : ''}${esc(c || 'Sem cor')}</button>`).join('') + (isIn ? '<button type="button" class="chip outro" data-newc>＋ Outra cor</button>' : '');
+      $('[data-gs]', sh).innerHTML = sizeList().map((sz) => `<button type="button" class="chip ${selS.some((x) => low(x) === low(sz)) ? 'active' : ''}" data-s="${esc(sz)}">${esc(sz || 'Sem tamanho')}</button>`).join('') + (isIn ? '<button type="button" class="chip outro" data-news>＋ Outro</button>' : '');
+      $$('[data-gc] [data-c]', sh).forEach((b) => b.onclick = () => { const c = b.dataset.c; selC = selC.some((x) => low(x) === low(c)) ? selC.filter((x) => low(x) !== low(c)) : [...selC, c]; draw(); });
+      $$('[data-gs] [data-s]', sh).forEach((b) => b.onclick = () => { const sz = b.dataset.s; selS = selS.some((x) => low(x) === low(sz)) ? selS.filter((x) => low(x) !== low(sz)) : [...selS, sz]; draw(); });
+      const nc = $('[data-newc]', sh); if (nc) nc.onclick = () => { const c = (prompt('Nome da cor') || '').trim(); if (c) { extraC.push(c); if (!selC.some((x) => low(x) === low(c))) selC.push(c); draw(); } };
+      const ns = $('[data-news]', sh); if (ns) ns.onclick = () => { const sz = (prompt('Tamanho') || '').trim(); if (sz) { extraS.push(sz); if (!selS.some((x) => low(x) === low(sz))) selS.push(sz); draw(); } };
+    };
+    const drawGrid = () => {
+      const ss = [...selS].sort((a, b) => sizeList().indexOf(a) - sizeList().indexOf(b));
+      if (!selC.length || !selS.length) { $('[data-gg]', sh).innerHTML = `<div class="qempty">Marque pelo menos uma cor e um tamanho acima.</div>`; drawTot(); return; }
+      const cell = (c, sz) => {
+        const k = keyOf(c, sz); const max = maxOf(c, sz); const v = varOf(c, sz);
+        if (!isIn && !max) return `<span class="small muted">${v ? 'esgotado' : '—'}</span>`;
+        const n = Math.min(qty.get(k) || 0, max);
+        return `<span class="qstep"><button type="button" data-gd="-1" data-k="${esc(k)}" aria-label="Menos">−</button><input data-gi="${esc(k)}" type="number" min="0" inputmode="numeric" value="${n}"><button type="button" data-gd="1" data-k="${esc(k)}" aria-label="Mais">+</button></span>
+          <small class="muted g-tem">${v ? `tem ${v.qty}` : 'nova'}</small>`;
+      };
+      $('[data-gg]', sh).innerHTML = selC.map((c) => `<div class="g-cor">${c ? swatch(c) : ''}${esc(c || 'Sem cor')}</div>
+        ${ss.map((sz) => `<div class="g-lin"><span class="g-tam">Tam. <b>${esc(sz || '—')}</b></span><span class="g-cel">${cell(c, sz)}</span></div>`).join('')}`).join('');
+      const setQ = (k, n) => { const [c, sz] = k.split('|'); const max = maxOf(c, sz); n = Math.max(0, Math.min(int(n), max)); if (!isIn && int(n) >= max && max) {} qty.set(k, n); const i = $(`[data-gi="${CSS.escape(k)}"]`, sh); if (i) i.value = n; drawTot(); };
+      $$('[data-gd]', sh).forEach((b) => b.onclick = () => { const k = b.dataset.k; const before = qty.get(k) || 0; setQ(k, before + +b.dataset.gd); if (!isIn && +b.dataset.gd > 0 && (qty.get(k) || 0) === before) toast('Não tem mais dessa cor e tamanho em estoque.'); });
+      $$('[data-gi]', sh).forEach((i) => i.oninput = () => setQ(i.dataset.gi, i.value));
+      drawTot();
+    };
+    const draw = () => { drawChips(); drawGrid(); };
+    draw();
+    const voltar = () => { if (opts.volta === 'produto') { closeSheet(); viewProduct(p.id); } else escolherProduto(mode); };
+    $('#gCancel', sh).onclick = voltar;
+    $('#gOk', sh).onclick = async () => {
+      const lanc = [];
+      qty.forEach((n, k) => {
+        if (!n) return;
+        const c = selC.find((x) => keyOf(x, '') === k.split('|')[0] + '|'); const sz = selS.find((x) => low(x) === k.split('|')[1]);
+        if (c === undefined || sz === undefined) return;
+        lanc.push([c, sz, n]);
+      });
+      if (!lanc.length) return toast('Coloque a quantidade em pelo menos uma cor e tamanho.', 3000);
+      const t = lanc.reduce((a, [, , n]) => a + n, 0);
+      if (!isIn) {
+        for (const [c, sz, n] of lanc) { const v = varOf(c, sz); if (!v || !cartAdd(v, n, p.price)) return; }
+        toast(`${t} peça${t > 1 ? 's' : ''} na sacola`);
+        checkoutSheet();
+        return;
+      }
+      const pares = lanc.map(([c, sz, n]) => {
+        let v = variantsOf(p.id).find((x) => keyOf(x.color, x.size) === keyOf(c, sz));
+        if (!v) { v = { id: uid(), productId: p.id, color: c, size: sz, barcode: '', qty: 0, min: (vs[0] && vs[0].min) ?? 1 }; S.variants.push(v); }
+        return [v, n];
+      });
+      if (opts.volta === 'produto') {
+        pares.forEach(([v, n]) => { v.qty += n; addMove('entrada', v, n, p.cost || 0, 'Entrada manual'); });
+        save(); closeSheet(); toast(`+${t} peça${t > 1 ? 's' : ''} no estoque`); viewProduct(p.id);
+        return;
+      }
+      closeSheet();
+      await openScanner({ mode: 'in' });
+      pares.forEach(([v, n]) => addEntrada(v, n, 'Entrada manual'));
+    };
   });
 }
 
